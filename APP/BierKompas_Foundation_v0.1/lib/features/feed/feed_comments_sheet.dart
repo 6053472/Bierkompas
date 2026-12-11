@@ -122,7 +122,7 @@ class _FeedCommentsSheetState extends State<_FeedCommentsSheet> {
                               ? 'Nog geen reacties. Laat als eerste een proefnotitie achter!'
                               : 'Nog geen reacties.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.openSans(color: _onSurfaceVariant),
+                          style: GoogleFonts.inter(color: _onSurfaceVariant),
                         ),
                       );
                     }
@@ -165,11 +165,11 @@ class _FeedCommentsSheetState extends State<_FeedCommentsSheet> {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: TextField(
                         controller: _bodyController,
-                        style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
+                        style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
                         cursorColor: _primary,
                         decoration: InputDecoration(
                           hintText: _canRate ? 'Schrijf je proefnotitie...' : 'Schrijf een reactie...',
-                          hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                          hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                           border: InputBorder.none,
                         ),
                       ),
@@ -208,7 +208,7 @@ class _FeedCommentsSheetState extends State<_FeedCommentsSheet> {
             children: [
               Row(
                 children: [
-                  Text(comment.author, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
+                  Text(comment.author, style: GoogleFonts.inter(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
                   if (comment.rating != null) ...[
                     const SizedBox(width: 8),
                     for (var i = 1; i <= 5; i++)
@@ -236,7 +236,7 @@ class _FeedCommentsSheetState extends State<_FeedCommentsSheet> {
                 ],
               ),
               const SizedBox(height: 2),
-              Text(comment.body, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
+              Text(comment.body, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
             ],
           ),
         ),

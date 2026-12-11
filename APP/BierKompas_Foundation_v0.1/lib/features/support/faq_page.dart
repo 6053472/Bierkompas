@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'faq_service.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Adres waar "Contact opnemen" een mail naartoe opent.
 const supportEmail = 'joubierkompas@outlook.com';
@@ -72,7 +73,7 @@ class _FaqPageState extends State<FaqPage> {
                   Text(
                     'Kon de veelgestelde vragen niet laden: ${snapshot.error}',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.openSans(color: _onSurfaceVariant),
+                    style: GoogleFonts.inter(color: _onSurfaceVariant),
                   ),
                   const SizedBox(height: 24),
                   const _ContactCard(),
@@ -84,7 +85,7 @@ class _FaqPageState extends State<FaqPage> {
             final visible = all.where(_matches).toList();
 
             return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+              padding: BkLayout.pagePadding(context, top: 16, bottom: 32, minPadding: 16),
               children: [
                 Text('Hoe kunnen we helpen?',
                     style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 22, fontWeight: FontWeight.bold)),
@@ -99,11 +100,11 @@ class _FaqPageState extends State<FaqPage> {
                   child: TextField(
                     controller: _searchController,
                     onChanged: (v) => setState(() => _query = v),
-                    style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                    style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                     cursorColor: _primary,
                     decoration: InputDecoration(
                       hintText: 'Zoek op trefwoord...',
-                      hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                      hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                       border: InputBorder.none,
                       icon: const Icon(Icons.search, color: _onSurfaceVariant),
                     ),
@@ -134,7 +135,7 @@ class _FaqPageState extends State<FaqPage> {
 
   Widget _emptyMessage(String text) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 32),
-        child: Text(text, textAlign: TextAlign.center, style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+        child: Text(text, textAlign: TextAlign.center, style: GoogleFonts.inter(color: _onSurfaceVariant)),
       );
 }
 
@@ -173,14 +174,14 @@ class _ContactCard extends StatelessWidget {
               style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 17, fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
           Text('Stuur ons een mail, we helpen je graag verder.',
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
           const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
               onPressed: () => _mail(context),
               icon: const Icon(Icons.mail_outline, size: 18),
-              label: Text('Contact opnemen', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+              label: Text('Contact opnemen', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: _primary,
                 foregroundColor: _background,
@@ -191,7 +192,7 @@ class _ContactCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Center(
-            child: SelectableText(supportEmail, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+            child: SelectableText(supportEmail, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
           ),
         ],
       ),
@@ -236,9 +237,9 @@ class _CategoryCard extends StatelessWidget {
                 tilePadding: const EdgeInsets.symmetric(horizontal: 18),
                 childrenPadding: const EdgeInsets.fromLTRB(18, 0, 18, 16),
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                title: Text(item.question, style: GoogleFonts.openSans(color: _onSurface, fontSize: 14, fontWeight: FontWeight.w600)),
+                title: Text(item.question, style: GoogleFonts.inter(color: _onSurface, fontSize: 14, fontWeight: FontWeight.w600)),
                 children: [
-                  Text(item.answer, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.5)),
+                  Text(item.answer, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.5)),
                 ],
               ),
             ),

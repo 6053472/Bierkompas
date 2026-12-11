@@ -5,6 +5,8 @@ import '../auth/auth_service.dart';
 import '../auth/auth_storage.dart';
 import '../legal/legal_page.dart';
 import '../map/friend_location_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/sound_effects.dart';
 import 'profile_edit_page.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -20,6 +22,7 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _deletingAccount = false;
   bool _shareLocation = false;
   bool _locationLoading = false;
+  bool _soundEffects = SoundEffects.instance.enabled;
   final _authService = AuthService();
   final _friendLocationService = FriendLocationService();
   late AppUser? _user;
@@ -29,6 +32,14 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     _user = widget.user;
     _loadLocationSharing();
+    SoundEffects.instance.init().then((_) {
+      if (mounted) setState(() => _soundEffects = SoundEffects.instance.enabled);
+    });
+  }
+
+  Future<void> _toggleSoundEffects(bool value) async {
+    setState(() => _soundEffects = value);
+    await SoundEffects.instance.setEnabled(value);
   }
 
   Future<void> _loadLocationSharing() async {
@@ -144,29 +155,18 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final side = BkLayout.horizontalPadding(
+      MediaQuery.sizeOf(context).width,
+      maxWidth: BkLayout.readingMaxWidth,
+    );
     return Scaffold(
       backgroundColor: _bg,
+      appBar: AppBar(title: const Text('Instellingen')),
       body: SafeArea(
+        top: false,
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.fromLTRB(side, BkSpace.xl, side, BkSpace.xl),
           children: [
-            Row(
-              children: [
-                IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.arrow_back, color: _cream),
-                ),
-                Text(
-                  'Instellingen',
-                  style: GoogleFonts.playfairDisplay(
-                    color: _cream,
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
 
             _sectionTitle('Account'),
             _sectionCard([
@@ -190,6 +190,14 @@ class _SettingsPageState extends State<SettingsPage> {
                 subtitle: 'Laat bevestigde vrienden je live locatie zien op de kaart ("Bierliefhebbers in de buurt").',
                 value: _shareLocation,
                 onChanged: _locationLoading ? (_) {} : _toggleLocationSharing,
+              ),
+              const Divider(color: _divider, height: 1),
+              _switchTile(
+                icon: Icons.volume_up_outlined,
+                title: 'Geluidseffecten',
+                subtitle: 'Korte geluidjes bij het versturen en ontvangen van chatberichten en bij proosten.',
+                value: _soundEffects,
+                onChanged: _toggleSoundEffects,
               ),
             ]),
             const SizedBox(height: 24),

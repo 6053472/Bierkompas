@@ -165,7 +165,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: _onPrimary),
                       )
-                    : Text('Plaatsen', style: GoogleFonts.openSans(fontWeight: FontWeight.bold, fontSize: 13)),
+                    : Text('Plaatsen', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
               ),
             ),
           ),
@@ -180,10 +180,10 @@ class _CreatePostPageState extends State<CreatePostPage> {
               Text(
                 "Deel iets met de BierKompas-gemeenschap: een biertip, een ervaring of gewoon een gedachte. "
                 "Je post wordt eerst beoordeeld door een beheerder voordat 'm anderen zien.",
-                style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13),
+                style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13),
               ),
               const SizedBox(height: 16),
-              Text('Soort post', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+              Text('Soort post', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
               const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
@@ -201,7 +201,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                         ),
                         child: Text(
                           _typeLabel(type),
-                          style: GoogleFonts.openSans(
+                          style: GoogleFonts.inter(
                             color: _selectedType == type ? _onPrimary : _onSurfaceVariant,
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -213,7 +213,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
               ),
               if (_selectedType == FeedItemType.review) ...[
                 const SizedBox(height: 16),
-                Text('Welk bier?', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('Welk bier?', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 8),
                 Autocomplete<Beer>(
                   textEditingController: _beerNameController,
@@ -231,11 +231,11 @@ class _CreatePostPageState extends State<CreatePostPage> {
                       onChanged: (text) => setState(() {
                         if (text.trim() != _selectedBeer?.name) _selectedBeer = null;
                       }),
-                      style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                      style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                       cursorColor: _primary,
                       decoration: InputDecoration(
                         hintText: 'Naam van het bier (optioneel)',
-                        hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                        hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                         filled: true,
                         fillColor: _cardColor,
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -259,9 +259,9 @@ class _CreatePostPageState extends State<CreatePostPage> {
                           itemBuilder: (context, index) {
                             final option = options.elementAt(index);
                             return ListTile(
-                              title: Text(option.name, style: GoogleFonts.openSans(color: _onSurface)),
+                              title: Text(option.name, style: GoogleFonts.inter(color: _onSurface)),
                               subtitle: option.brewery != null
-                                  ? Text(option.brewery!, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12))
+                                  ? Text(option.brewery!, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12))
                                   : null,
                               onTap: () => onSelected(option),
                             );
@@ -272,7 +272,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Beoordeling', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+                Text('Beoordeling', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 6),
                 Row(
                   children: [
@@ -305,13 +305,13 @@ class _CreatePostPageState extends State<CreatePostPage> {
                   minLines: 4,
                   maxLength: 500,
                   onChanged: (_) => setState(() {}),
-                  style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                  style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                   cursorColor: _primary,
                   decoration: InputDecoration(
                     hintText: 'Wat wil je delen?',
-                    hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                    hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                     border: InputBorder.none,
-                    counterStyle: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 11),
+                    counterStyle: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 11),
                   ),
                 ),
               ),
@@ -352,7 +352,7 @@ class _CreatePostPageState extends State<CreatePostPage> {
                           child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
                         )
                       : const Icon(Icons.image_outlined),
-                  label: Text('Foto toevoegen', style: GoogleFonts.openSans(fontWeight: FontWeight.w600)),
+                  label: Text('Foto toevoegen', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
                 ),
             ],
           ),

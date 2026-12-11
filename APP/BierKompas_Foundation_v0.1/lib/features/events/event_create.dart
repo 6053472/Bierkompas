@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../shared/geocoding_service.dart';
 import '../../shared/postal_code_utils.dart';
 import '../../shared/postcode_lookup.dart';
@@ -615,10 +616,10 @@ class _EventCreatePageState extends State<EventCreatePage> {
           key: _formKey,
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(
-              16,
+            padding: EdgeInsets.fromLTRB(
+              BkLayout.horizontalPadding(MediaQuery.sizeOf(context).width, maxWidth: BkLayout.readingMaxWidth),
               18,
-              16,
+              BkLayout.horizontalPadding(MediaQuery.sizeOf(context).width, maxWidth: BkLayout.readingMaxWidth),
               40,
             ),
             child: Column(
@@ -948,59 +949,10 @@ class _EventCreatePageState extends State<EventCreatePage> {
     );
   }
 
+  // Zelfde kop als alle andere subpagina's (zie AppBarTheme).
   PreferredSizeWidget _buildAppBar() {
-    return PreferredSize(
-      preferredSize: const Size.fromHeight(95),
-      child: Container(
-        decoration: const BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.only(
-            bottomLeft: Radius.circular(28),
-            bottomRight: Radius.circular(28),
-          ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 10,
-            ),
-            child: Row(
-              children: [
-                Material(
-                  color: backgroundColor,
-                  borderRadius: BorderRadius.circular(14),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: () => Navigator.pop(context),
-                    child: const SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: Icon(
-                        Icons.arrow_back_ios_new_rounded,
-                        color: textColor,
-                        size: 19,
-                      ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Text(
-                    _isEditing ? 'Evenement bewerken' : 'Evenement toevoegen',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.playfairDisplay(
-                      color: textColor,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 48),
-              ],
-            ),
-          ),
-        ),
-      ),
+    return AppBar(
+      title: Text(_isEditing ? 'Evenement bewerken' : 'Evenement toevoegen'),
     );
   }
 

@@ -20,12 +20,14 @@ import '../scan/beer_scan_page.dart';
 import '../events/events_page.dart';
 import '../pairing/pairing_hub_page.dart';
 import '../videos/video_reel_page.dart';
-import '../../shared/profile_avatar_button.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/ui/bk_tab_header.dart';
 import 'social_page.dart';
 import 'vinden_proeven_page.dart';
 import '../feed/create_post_page.dart';
 import '../news/news_article_page.dart';
 
+const _tabHome = 0;
 const _tabAgenda = 1;
 const _tabFavorites = 2;
 const _tabMap = 3;
@@ -188,6 +190,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final goToProfile = () => _goToTab(_tabProfile);
+    void goHome() => _goToTab(_tabHome);
 
     final pages = [
       DiscoveryContentPage(
@@ -200,6 +203,7 @@ class _HomePageState extends State<HomePage> {
       EventsPage(
         avatarUrl: _avatarUrl,
         onProfileTap: goToProfile,
+        onLogoTap: goHome,
         streak: _currentStreak,
         openEventId: _openEventId,
         onEventOpened: () => _openEventId = null,
@@ -207,60 +211,76 @@ class _HomePageState extends State<HomePage> {
       FavoritesPage(
         avatarUrl: _avatarUrl,
         onProfileTap: goToProfile,
+        onLogoTap: goHome,
         streak: _currentStreak,
       ),
       MapPage(
         avatarUrl: _avatarUrl,
         onProfileTap: goToProfile,
+        onLogoTap: goHome,
         streak: _currentStreak,
         onOpenEvent: _openEvent,
       ),
-      const ProfilePage(),
+      ProfilePage(onLogoTap: goHome),
     ];
 
     return Scaffold(
       backgroundColor: const Color(0xFF1E1712),
       body: pages[_currentIndex],
-      bottomNavigationBar: Container(
-        color: const Color(0xFF16100D),
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: BkColors.navBar,
+          border: Border(top: BorderSide(color: BkColors.outline)),
+        ),
         child: SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                _BottomNavItem(
-                  icon: Icons.explore,
-                  label: 'ONTDEK',
-                  isSelected: _currentIndex == 0,
-                  onTap: () => _goToTab(0),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              // Op desktop niet over de volle breedte uitgesmeerd.
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: BkSpace.xs, vertical: 6),
+                child: Row(
+                  children: [
+                    _BottomNavItem(
+                      icon: Icons.explore_outlined,
+                      selectedIcon: Icons.explore,
+                      label: 'ONTDEK',
+                      isSelected: _currentIndex == 0,
+                      onTap: () => _goToTab(0),
+                    ),
+                    _BottomNavItem(
+                      icon: Icons.calendar_today_outlined,
+                      selectedIcon: Icons.calendar_today,
+                      label: 'AGENDA',
+                      isSelected: _currentIndex == 1,
+                      onTap: () => _goToTab(1),
+                    ),
+                    _BottomNavItem(
+                      icon: Icons.favorite_border,
+                      selectedIcon: Icons.favorite,
+                      label: 'FAVORIETEN',
+                      isSelected: _currentIndex == 2,
+                      onTap: () => _goToTab(2),
+                    ),
+                    _BottomNavItem(
+                      icon: Icons.map_outlined,
+                      selectedIcon: Icons.map,
+                      label: 'KAART',
+                      isSelected: _currentIndex == 3,
+                      onTap: () => _goToTab(3),
+                    ),
+                    _BottomNavItem(
+                      icon: Icons.person_outline,
+                      selectedIcon: Icons.person,
+                      label: 'PROFIEL',
+                      isSelected: _currentIndex == 4,
+                      onTap: () => _goToTab(4),
+                    ),
+                  ],
                 ),
-                _BottomNavItem(
-                  icon: Icons.calendar_today,
-                  label: 'AGENDA',
-                  isSelected: _currentIndex == 1,
-                  onTap: () => _goToTab(1),
-                ),
-                _BottomNavItem(
-                  icon: Icons.favorite_border,
-                  label: 'FAVORIETEN',
-                  isSelected: _currentIndex == 2,
-                  onTap: () => _goToTab(2),
-                ),
-                _BottomNavItem(
-                  icon: Icons.map_outlined,
-                  label: 'KAART',
-                  isSelected: _currentIndex == 3,
-                  onTap: () => _goToTab(3),
-                ),
-                _BottomNavItem(
-                  icon: Icons.person_outline,
-                  label: 'PROFIEL',
-                  isSelected: _currentIndex == 4,
-                  onTap: () => _goToTab(4),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -278,9 +298,6 @@ const _surfaceContainer = Color(0xFF2C221C);
 const _onSurface = Color(0xFFEFE6DD);
 const _onSurfaceVariant = Color(0xFF9E8A7D);
 const _outlineVariant = Color(0xFF3E312A);
-
-const _logoImage =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBM580LJgGSlvZ-vRLbR8gR8YgCyscQpi9v23krIsU1Guv5lOfaBskJ9JU0mAQfjQ1lLx2JpEin-c8CRLQUKrrp2h9_rlhwvsXtUzKB82_sN9jqFo8KaIZ4p0n6lW7t7-a9ZBD17gqjKLyg7VthIMxzX5MEI8ErfqOXJhOV6IVqqi21Eo84uNNaBkkMfh3dS6SoiH87ofeiFMlfb7V-RoAaWbx94fXBu2zBenGe_GMOUk2P_--GMBAnIrE35R6aGf-bZA';
 
 class DiscoveryContentPage extends StatefulWidget {
   final int streak;
@@ -506,12 +523,16 @@ class _DiscoveryContentPageState
   Widget _buildFeedList({
     required List<Widget> header,
   }) {
+    final horizontal = BkLayout.horizontalPadding(
+      MediaQuery.sizeOf(context).width,
+      minPadding: BkSpace.xl,
+    );
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(
-        20,
-        24,
-        20,
-        24,
+      padding: EdgeInsets.fromLTRB(
+        horizontal,
+        BkSpace.xxl,
+        horizontal,
+        BkSpace.xxl,
       ),
       itemCount:
           header.length + _feedItems.length + 1,
@@ -577,7 +598,7 @@ class _DiscoveryContentPageState
   }
 
   Widget _buildFeedFooter() {
-    final style = GoogleFonts.openSans(
+    final style = GoogleFonts.inter(
       color: _onSurfaceVariant,
       fontSize: 14,
     );
@@ -759,10 +780,16 @@ class _DiscoveryContentPageState
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
-            _buildHeader(),
+            BkTabHeader(
+              onLogoTap: () => _goTo(_tabHome),
+              streak: widget.streak,
+              avatarUrl: widget.avatarUrl,
+              onProfileTap: () => _goTo(_tabProfile),
+            ),
             Expanded(
               child: _buildFeedList(
                 header: [
@@ -877,7 +904,7 @@ class _DiscoveryContentPageState
                         const SizedBox(height: 4),
                         Text(
                           'Bekijk de nieuwste bierberichten.',
-                          style: GoogleFonts.openSans(
+                          style: GoogleFonts.inter(
                             color: _onSurfaceVariant,
                             fontSize: 12,
                           ),
@@ -927,7 +954,7 @@ class _DiscoveryContentPageState
                   Expanded(
                     child: Text(
                       'Bekijk al het nieuws',
-                      style: GoogleFonts.openSans(
+                      style: GoogleFonts.inter(
                         color: _primary,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
@@ -992,7 +1019,7 @@ class _DiscoveryContentPageState
                 children: [
                   Text(
                     'NIEUWS VAN DE DAG',
-                    style: GoogleFonts.openSans(
+                    style: GoogleFonts.inter(
                       color: _primary,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
@@ -1021,7 +1048,7 @@ class _DiscoveryContentPageState
                     article['samenvatting'] ?? '',
                     maxLines: 3,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.openSans(
+                    style: GoogleFonts.inter(
                       color: _onSurfaceVariant,
                       fontSize: 13,
                       height: 1.5,
@@ -1034,7 +1061,7 @@ class _DiscoveryContentPageState
                     children: [
                       Text(
                         'Lees meer',
-                        style: GoogleFonts.openSans(
+                        style: GoogleFonts.inter(
                           color: _primary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -1101,7 +1128,7 @@ class _DiscoveryContentPageState
                   children: [
                     Text(
                       'BIERNIEUWS',
-                      style: GoogleFonts.openSans(
+                      style: GoogleFonts.inter(
                         color: _primary,
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
@@ -1130,7 +1157,7 @@ class _DiscoveryContentPageState
                       article['samenvatting'] ?? '',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.openSans(
+                      style: GoogleFonts.inter(
                         color: _onSurfaceVariant,
                         fontSize: 11,
                         height: 1.4,
@@ -1176,89 +1203,6 @@ class _DiscoveryContentPageState
     );
   }
 
-  Widget _buildHeader() {
-    return Container(
-      color: _background,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 20,
-        vertical: 16,
-      ),
-      child: Row(
-        children: [
-          SizedBox(
-            width: 72,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: widget.streak > 0
-                  ? Container(
-                      padding:
-                          const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color:
-                            _primary.withOpacity(0.15),
-                        borderRadius:
-                            BorderRadius.circular(20),
-                        border: Border.all(
-                          color:
-                              _primary.withOpacity(0.4),
-                        ),
-                      ),
-                      child: Text(
-                        '🔥 ${widget.streak}',
-                        maxLines: 1,
-                        softWrap: false,
-                        style: GoogleFonts.openSans(
-                          color: _primary,
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    )
-                  : null,
-            ),
-          ),
-
-          Expanded(
-            child: SizedBox(
-              height: 48,
-              width: double.infinity,
-              child: _networkImage(
-                _logoImage,
-                fit: BoxFit.contain,
-                fallback: Center(
-                  child: Text(
-                    'BIERKOMPAS',
-                    style:
-                        GoogleFonts.playfairDisplay(
-                      color: _primary,
-                      fontSize: 20,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-          SizedBox(
-            width: 72,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: ProfileAvatarButton(
-                onTap: () =>
-                    _goTo(_tabProfile),
-                avatarUrl: widget.avatarUrl,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildWelcome() {
     return Column(
       crossAxisAlignment:
@@ -1284,7 +1228,7 @@ class _DiscoveryContentPageState
           ),
           child: Text(
             'Ontdek de fijnste brouwsels en de meest exclusieve proeverijen in de buurt.',
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _onSurfaceVariant,
               fontSize: 16,
               height: 1.5,
@@ -1386,32 +1330,28 @@ class _DiscoveryContentPageState
       ),
     ];
 
-    return Column(
-      children: [
-        Row(
+    // Telefoon: 2 kolommen. Tablet/desktop: 3 kolommen, anders worden de
+    // vierkante tegels onnodig groot.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final columns = constraints.maxWidth >= 640 ? 3 : 2;
+        return Column(
           children: [
-            Expanded(child: tiles[0]),
-            const SizedBox(width: 16),
-            Expanded(child: tiles[1]),
+            for (var start = 0; start < tiles.length; start += columns) ...[
+              if (start > 0) const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (var i = start; i < start + columns; i++) ...[
+                    if (i > start) const SizedBox(width: 16),
+                    Expanded(child: i < tiles.length ? tiles[i] : const SizedBox.shrink()),
+                  ],
+                ],
+              ),
+            ],
           ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: tiles[2]),
-            const SizedBox(width: 16),
-            Expanded(child: tiles[3]),
-          ],
-        ),
-        const SizedBox(height: 16),
-        Row(
-          children: [
-            Expanded(child: tiles[4]),
-            const SizedBox(width: 16),
-            Expanded(child: tiles[5]),
-          ],
-        ),
-      ],
+        );
+      },
     );
   }
 
@@ -1450,7 +1390,9 @@ class _DiscoveryContentPageState
     VoidCallback onTap, {
     Widget? cornerAction,
   }) {
-    return GestureDetector(
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
       onTap: onTap,
       child: AspectRatio(
         aspectRatio: 1,
@@ -1487,7 +1429,7 @@ class _DiscoveryContentPageState
                   final padding = side < 170 ? 14.0 : 20.0;
                   final inner = side - 2 * padding;
                   final iconBox = (inner * 0.36).clamp(32.0, 48.0);
-                  final subtitleStyle = GoogleFonts.openSans(
+                  final subtitleStyle = GoogleFonts.inter(
                     color: _onSurfaceVariant,
                     fontSize: 10,
                     letterSpacing: 0.5,
@@ -1559,6 +1501,7 @@ class _DiscoveryContentPageState
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -1567,7 +1510,7 @@ class _DiscoveryContentPageState
       padding: const EdgeInsets.only(bottom: 16),
       child: Text(
         label.toUpperCase(),
-        style: GoogleFonts.openSans(
+        style: GoogleFonts.inter(
           color: _primary,
           fontSize: 14,
           fontWeight: FontWeight.w600,
@@ -1603,7 +1546,7 @@ class _DiscoveryContentPageState
               Expanded(
                 child: Text(
                   'Deel iets met de gemeenschap',
-                  style: GoogleFonts.openSans(
+                  style: GoogleFonts.inter(
                     color: _onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
@@ -1660,7 +1603,7 @@ class _DiscoveryContentPageState
               Expanded(
                 child: Text(
                   label,
-                  style: GoogleFonts.openSans(
+                  style: GoogleFonts.inter(
                     color: _onSurface,
                     fontSize: 16,
                   ),
@@ -1707,35 +1650,20 @@ class _DiscoveryContentPageState
           glow ? [_amberGlow] : null,
     );
   }
-
-  Widget _networkImage(
-    String url, {
-    BoxFit fit = BoxFit.cover,
-    Widget? fallback,
-  }) {
-    return Image.network(
-      url,
-      fit: fit,
-      webHtmlElementStrategy:
-          WebHtmlElementStrategy.fallback,
-      errorBuilder:
-          (context, error, stackTrace) =>
-              fallback ??
-              Container(
-                color: _surfaceContainer,
-              ),
-    );
-  }
 }
 
+/// Knop in de onderbalk. Het hele vak (volle breedte en hoogte) is aantikbaar;
+/// het actieve tabblad krijgt een gouden "pil" achter een gevuld icoon.
 class _BottomNavItem extends StatelessWidget {
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
   const _BottomNavItem({
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.isSelected,
     required this.onTap,
@@ -1743,30 +1671,50 @@ class _BottomNavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = isSelected
-        ? const Color(0xFFD4B28C)
-        : const Color(0xFF9E8A7D);
+    final color = isSelected ? BkColors.gold : BkColors.muted;
 
-    return GestureDetector(
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            icon,
-            color: color,
-            size: 20,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            label,
-            style: GoogleFonts.inter(
-              color: color,
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
+    return Expanded(
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(BkRadius.md),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  curve: Curves.easeOut,
+                  width: 52,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: isSelected ? BkColors.gold.withValues(alpha: 0.16) : Colors.transparent,
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Icon(isSelected ? selectedIcon : icon, color: color, size: 22),
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: GoogleFonts.inter(
+                      color: color,
+                      fontSize: 10,
+                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      letterSpacing: 0.4,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

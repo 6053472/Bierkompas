@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'stats_service.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Volledig overzicht van alle badges, geopend via "Bekijk alles" op het
 /// profiel. Layout gebaseerd op template/code.html (Mijn Prestaties),
@@ -37,7 +38,7 @@ class AllBadgesPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: BkLayout.pagePadding(context, top: 0, bottom: 24, minPadding: 16, maxWidth: BkLayout.contentMaxWidth),
           children: [
             Text(
               'Mijn Prestaties',

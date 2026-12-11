@@ -54,7 +54,7 @@ class _BierKompasAppState extends State<BierKompasApp> {
         navigatorKey: _navigatorKey,
         debugShowCheckedModeBanner: false,
         title: 'BierKompas',
-        theme: AppTheme.light(),
+        theme: AppTheme.brand(),
         home: const AuthGate(),
       ),
     );

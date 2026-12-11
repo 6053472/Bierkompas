@@ -842,6 +842,17 @@
               <span class="text-xs text-on-surface-variant/70">Rechtstreekse link naar een afbeeldingsbestand. Bij een vast nummer leeg laten = de meegeleverde cover blijft.</span></label>
             <label class="flex flex-col gap-1 md:col-span-2"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Luisterlink (optioneel)</span><input id="music-new-listen" type="text" placeholder="https://..." class="fi"/>
               <span class="text-xs text-on-surface-variant/70">Leeg laten = de app zoekt het nummer op YouTube.</span></label>
+            <label class="flex flex-col gap-1 md:col-span-2"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Audiobestand (afspelen in de app, optioneel)</span><input id="music-new-audio" type="text" placeholder="https://.../nummer.mp3" class="fi"/>
+              <span class="text-xs text-on-surface-variant/70">Upload een MP3, M4A, AAC, OGG of WAV (maximaal 25 MB) of plak een directe link. Vereist supabase/muziek_afspelen.sql.</span></label>
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button type="button" id="music-audio-upload" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-primary/40 text-primary hover:bg-primary/10 transition-colors text-sm"><span class="material-symbols-outlined text-[18px]">upload</span><span id="music-audio-upload-label">Audio uploaden</span></button>
+                <input id="music-audio-file" type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,.mp3,.m4a,.aac,.ogg,.wav" class="hidden"/>
+              </div>
+              <audio id="music-audio-preview" class="hidden w-full max-w-md" controls preload="none"></audio>
+              <p id="music-audio-status" class="hidden text-sm rounded-lg px-3 py-2"></p>
+              <label class="flex items-start gap-2 mt-1"><input id="music-new-rights" type="checkbox" class="mt-1"/><span class="text-sm text-on-surface">Ik bevestig dat BierKompas de rechten heeft om dit nummer in de app af te spelen.<span class="block text-xs text-on-surface-variant/70">Zonder dit vinkje speelt de app het nummer niet af en blijft de luisterlink gelden. Commerciële nummers alleen met een licentie.</span></span></label>
+            </div>
             <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Volgorde</span><input id="music-new-sort" type="number" value="0" class="fi"/></label>
           </div>
           <p id="music-new-error" class="hidden text-error text-sm bg-error-container/20 border border-error/30 rounded-lg px-3 py-2 mt-4"></p>
@@ -1010,6 +1021,28 @@
         </div>
         <input type="text" data-filter-list="stays-list" placeholder="Zoek op naam of plaats..." class="fi mb-3"/>
         <div id="stays-list" class="flex flex-col gap-2"></div>
+
+        <!-- Locatietype wijzigen (supabase/locatietype_wijzigen.sql) -->
+        <div id="ltype-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div class="bg-surface-container rounded-xl border border-outline-variant/30 w-full max-w-2xl max-h-[90vh] overflow-y-auto p-5 flex flex-col gap-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-display text-lg text-on-surface">Type wijzigen</h3>
+                <p id="ltype-name" class="text-on-surface-variant text-sm"></p>
+              </div>
+              <button id="ltype-close" class="text-on-surface-variant hover:text-on-surface" title="Sluiten"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <p class="text-on-surface-variant text-xs">De locatie verhuist naar de lijst van het nieuwe type en krijgt daar een nieuw nummer. Favorieten van gebruikers, locatie-badges en feedverwijzingen gaan mee; gegevens zonder eigen veld komen als tekstregel in de omschrijving. De oude gegevens worden volledig bewaard in het logboek. Eerst controleren, dan pas wijzigen.</p>
+            <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Nieuw type</span>
+              <select id="ltype-target" class="fi"></select></label>
+            <div class="flex gap-3 flex-wrap">
+              <button id="ltype-check" class="px-4 py-2 rounded-lg border border-primary/40 text-primary hover:bg-primary/10 transition-colors text-sm">Controleren</button>
+              <button id="ltype-apply" class="hidden px-5 py-2 rounded-lg bg-primary text-on-primary font-label text-xs uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-40">Definitief wijzigen</button>
+            </div>
+            <p id="ltype-error" class="hidden text-error text-sm bg-error-container/20 border border-error/30 rounded-lg px-3 py-2"></p>
+            <div id="ltype-preview" class="hidden flex flex-col gap-3 text-sm"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1141,6 +1174,49 @@
           </p>
         </div>
         <div id="imports-list" class="flex flex-col gap-4"></div>
+
+        <!-- CSV-import (brouwerijen, evenementen, horeca) in de afgesproken kolomvolgorde -->
+        <div class="mt-10 mb-4">
+          <h2 class="font-display text-2xl text-on-surface mb-1">CSV-import</h2>
+          <p class="text-on-surface-variant text-sm">
+            Upload een CSV-bestand in de afgesproken kolomvolgorde. Elke regel wordt eerst gecontroleerd en getoond;
+            pas na jouw bevestiging worden alleen de goedgekeurde regels toegevoegd. Regels met fouten en dubbele regels
+            worden niet geïmporteerd en staan met de reden in het overzicht.
+          </p>
+        </div>
+        <div class="bg-surface-container rounded-xl border border-outline-variant/20 p-5 flex flex-col gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Soort gegevens</span>
+              <select id="csv-type" class="fi">
+                <option value="breweries">Brouwerijen (10 kolommen)</option>
+                <option value="events">Evenementen (10 kolommen)</option>
+                <option value="horeca">Horeca (11 kolommen)</option>
+              </select></label>
+            <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">CSV-bestand</span>
+              <input id="csv-file" type="file" accept=".csv,text/csv" class="fi"/></label>
+          </div>
+          <details class="text-sm text-on-surface-variant">
+            <summary class="cursor-pointer text-on-surface">Verwacht formaat en opslag per kolom</summary>
+            <div id="csv-format" class="mt-3 flex flex-col gap-3"></div>
+          </details>
+          <p id="csv-error" class="hidden text-error text-sm bg-error/10 border border-error/30 rounded-lg px-3 py-2"></p>
+          <div id="csv-preview" class="hidden flex flex-col gap-3">
+            <p id="csv-summary" class="text-on-surface text-sm"></p>
+            <div class="overflow-x-auto rounded-lg border border-outline-variant/20">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-surface-container-highest text-on-surface-variant uppercase tracking-wide font-label">
+                  <tr><th class="px-2 py-2">Regel</th><th class="px-2 py-2">Naam</th><th class="px-2 py-2">Plaats</th><th class="px-2 py-2">Status</th><th class="px-2 py-2">Meldingen</th></tr>
+                </thead>
+                <tbody id="csv-rows"></tbody>
+              </table>
+            </div>
+            <div class="flex items-center gap-3 flex-wrap">
+              <button id="csv-import-btn" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label text-xs uppercase tracking-widest hover:opacity-90 transition-opacity disabled:opacity-40" disabled>Importeren</button>
+              <span id="csv-status" class="text-sm text-on-surface-variant"></span>
+            </div>
+            <div id="csv-result" class="hidden text-sm"></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -3395,9 +3471,85 @@
 
   let editingMusic = null;
 
+  // ---- Audiobestand (Storage-bucket "music", zie supabase/muziek_afspelen.sql) ----
+  const MUSIC_BUCKET = "music";
+  const MUSIC_MAX_BYTES = 25 * 1024 * 1024;
+  const MUSIC_TYPES = { "audio/mpeg": "mp3", "audio/mp4": "m4a", "audio/x-m4a": "m4a", "audio/aac": "aac", "audio/ogg": "ogg", "audio/wav": "wav", "audio/x-wav": "wav" };
+  const MUSIC_EXT_TYPES = { mp3: "audio/mpeg", m4a: "audio/mp4", aac: "audio/aac", ogg: "audio/ogg", wav: "audio/wav" };
+  const musicAudioInput = document.getElementById("music-new-audio");
+  const musicAudioPreview = document.getElementById("music-audio-preview");
+  const musicAudioStatus = document.getElementById("music-audio-status");
+  const musicAudioUploadBtn = document.getElementById("music-audio-upload");
+  const musicAudioFile = document.getElementById("music-audio-file");
+  let musicAudioUploads = []; // in deze bewerking geüpload, nog niet opgeslagen
+  let musicAudioBusy = false;
+
+  function musicAudioSetStatus(kind, message) {
+    if (!kind) return musicAudioStatus.classList.add("hidden");
+    const styles = {
+      busy: "text-on-surface-variant bg-surface-container-high border border-outline-variant/20",
+      ok: "text-success bg-success/10 border border-success/30",
+      error: "text-error bg-error-container/20 border border-error/30",
+    };
+    musicAudioStatus.className = `text-sm rounded-lg px-3 py-2 ${styles[kind]}`;
+    musicAudioStatus.innerHTML = message;
+  }
+  function musicAudioRefresh() {
+    const url = musicAudioInput.value.trim();
+    if (url) {
+      if (musicAudioPreview.getAttribute("src") !== url) musicAudioPreview.src = url;
+      musicAudioPreview.classList.remove("hidden");
+    } else {
+      musicAudioPreview.pause();
+      musicAudioPreview.removeAttribute("src");
+      musicAudioPreview.classList.add("hidden");
+    }
+    document.getElementById("music-audio-upload-label").textContent = url ? "Audio vervangen" : "Audio uploaden";
+  }
+  // Uploads die niet bij een opgeslagen nummer horen weer opruimen.
+  async function musicAudioDiscard(keepUrl) {
+    const prefix = client.storage.from(MUSIC_BUCKET).getPublicUrl("").data.publicUrl;
+    const paths = musicAudioUploads.filter((u) => u !== keepUrl && u.startsWith(prefix)).map((u) => decodeURIComponent(u.slice(prefix.length)));
+    musicAudioUploads = [];
+    if (paths.length) await client.storage.from(MUSIC_BUCKET).remove(paths);
+  }
+  musicAudioInput.addEventListener("input", () => {
+    musicAudioSetStatus(null);
+    musicAudioRefresh();
+  });
+  musicAudioUploadBtn.addEventListener("click", () => musicAudioFile.click());
+  musicAudioFile.addEventListener("change", async () => {
+    const file = musicAudioFile.files[0];
+    musicAudioFile.value = "";
+    if (!file) return;
+    const ext = (file.name.split(".").pop() || "").toLowerCase();
+    const type = MUSIC_TYPES[file.type] ? file.type : MUSIC_EXT_TYPES[ext];
+    if (!type) return musicAudioSetStatus("error", "Dit bestandstype wordt niet ondersteund. Kies een MP3, M4A, AAC, OGG of WAV.");
+    if (file.size > MUSIC_MAX_BYTES) return musicAudioSetStatus("error", `Dit bestand is ${(file.size / 1024 / 1024).toFixed(1)} MB. De maximale grootte is 25 MB.`);
+    const path = `admin/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${MUSIC_TYPES[type]}`;
+    musicAudioBusy = true;
+    musicAudioUploadBtn.disabled = true;
+    musicAudioSetStatus("busy", '<span class="spinner"></span> Audio uploaden...');
+    const { error } = await client.storage.from(MUSIC_BUCKET).upload(path, file, { contentType: type, upsert: false, cacheControl: "3600" });
+    musicAudioBusy = false;
+    musicAudioUploadBtn.disabled = false;
+    if (error) {
+      const hint = /bucket/i.test(error.message) ? " De bucket \"music\" bestaat nog niet: voer eerst supabase/muziek_afspelen.sql uit." : "";
+      return musicAudioSetStatus("error", `Uploaden mislukt: ${escapeHtml(error.message)}.${hint}`);
+    }
+    const url = client.storage.from(MUSIC_BUCKET).getPublicUrl(path).data.publicUrl;
+    musicAudioUploads.push(url);
+    musicAudioInput.value = url;
+    musicAudioRefresh();
+    musicAudioSetStatus("ok", "Audio geüpload. Vink de rechten aan en klik op Opslaan.");
+  });
+
   function clearMusicForm() {
-    ["title", "artist", "cover", "listen"].forEach((f) => (document.getElementById(`music-new-${f}`).value = ""));
+    ["title", "artist", "cover", "listen", "audio"].forEach((f) => (document.getElementById(`music-new-${f}`).value = ""));
     document.getElementById("music-new-sort").value = "0";
+    document.getElementById("music-new-rights").checked = false;
+    musicAudioSetStatus(null);
+    musicAudioRefresh();
     musicNewError.classList.add("hidden");
     editingMusic = null;
   }
@@ -3409,15 +3561,20 @@
     document.getElementById("music-new-cover").value = row.cover_url || "";
     document.getElementById("music-new-listen").value = row.listen_url || "";
     document.getElementById("music-new-sort").value = row.sort_order ?? 0;
+    document.getElementById("music-new-audio").value = row.audio_url || "";
+    document.getElementById("music-new-rights").checked = !!row.audio_rights_confirmed;
+    musicAudioRefresh();
     musicNewForm.classList.remove("hidden");
     musicNewForm.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  document.getElementById("music-new-toggle").addEventListener("click", () => {
+  document.getElementById("music-new-toggle").addEventListener("click", async () => {
+    await musicAudioDiscard(null);
     clearMusicForm();
     musicNewForm.classList.toggle("hidden");
   });
-  document.getElementById("music-new-cancel").addEventListener("click", () => {
+  document.getElementById("music-new-cancel").addEventListener("click", async () => {
     musicNewForm.classList.add("hidden");
+    await musicAudioDiscard(null);
     clearMusicForm();
   });
 
@@ -3429,6 +3586,11 @@
     const cover = document.getElementById("music-new-cover").value.trim();
     const hasBuiltinCover = !!(editingMusic && editingMusic.cover_asset);
     if (!title || !artist || (!cover && !hasBuiltinCover)) return showFormError(musicNewError, "Titel, artiest en cover-URL zijn verplicht.");
+    if (musicAudioBusy) return showFormError(musicNewError, "Wacht tot het uploaden van de audio klaar is.");
+    const audio = document.getElementById("music-new-audio").value.trim();
+    const rights = document.getElementById("music-new-rights").checked;
+    if (audio && !/^https?:\/\//i.test(audio)) return showFormError(musicNewError, "Het audiobestand moet een link zijn die met http:// of https:// begint.");
+    if (rights && !audio) return showFormError(musicNewError, "Je hebt de rechten bevestigd, maar er is geen audiobestand. Upload eerst de audio.");
 
     btn.disabled = true;
     musicNewError.classList.add("hidden");
@@ -3448,13 +3610,26 @@
       listen_url: document.getElementById("music-new-listen").value.trim() || null,
       sort_order: Number(document.getElementById("music-new-sort").value) || 0,
     };
+    // De audiokolommen bestaan pas na supabase/muziek_afspelen.sql. Zonder audio
+    // en zonder vinkje blijven ze buiten de opslag, zodat bewerken ook zonder
+    // die kolommen blijft werken.
+    if (audio || rights || (editingMusic && ("audio_url" in editingMusic))) {
+      values.audio_url = audio || null;
+      values.audio_rights_confirmed = rights && !!audio;
+    }
     const { error } = editingMusic
       ? await client.from("music_tracks").update(values).eq("id", editingMusic.id)
       : await client.from("music_tracks").insert(values);
     btn.disabled = false;
     label.textContent = "Opslaan";
-    if (error) return showFormError(musicNewError, `Opslaan mislukt: ${error.message}`);
+    if (error) {
+      const missing = /audio_url|audio_rights_confirmed/.test(error.message);
+      return showFormError(musicNewError, missing
+        ? "De kolommen voor audio ontbreken nog in de database. Voer eerst supabase/muziek_afspelen.sql uit."
+        : `Opslaan mislukt: ${error.message}`);
+    }
 
+    await musicAudioDiscard(audio);
     clearMusicForm();
     musicNewForm.classList.add("hidden");
     loadMusicAdmin();
@@ -3467,7 +3642,7 @@
       return;
     }
     renderSimpleList(musicListEl, data, "music_tracks", loadMusicAdmin,
-      (r) => ({ image: coverSrc(r), title: r.title, subtitle: r.builtin_key ? `${r.artist} · vast nummer` : r.artist }),
+      (r) => ({ image: coverSrc(r), title: r.title, subtitle: `${r.artist}${r.builtin_key ? " · vast nummer" : ""}${r.audio_url && r.audio_rights_confirmed ? " · speelt af in de app" : r.audio_url ? " · audio zonder bevestigde rechten" : ""}` }),
       "Nog geen nummers in de database. Voer supabase/setup_alles_in_een.sql uit om de vaste nummers hier te beheren.",
       editMusic);
   }
@@ -3616,10 +3791,14 @@
         <button class="edit-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Bewerken">
           <span class="material-symbols-outlined text-[16px]">edit</span>
         </button>
+        <button class="type-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Type wijzigen">
+          <span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+        </button>
         <button class="delete-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-error hover:border-error/40 transition-colors text-xs shrink-0" title="Verwijderen">
           <span class="material-symbols-outlined text-[16px]">delete</span>
         </button>`;
       item.querySelector(".edit-btn").addEventListener("click", () => editFixedBrewery(b));
+      item.querySelector(".type-btn").addEventListener("click", () => openLocationTypeChange("fixed_brewery", b.id, b.title));
       item.querySelector(".delete-btn").addEventListener("click", async () => {
         if (!confirm(`"${b.title}" van de kaart verwijderen?`)) return;
         // .select() geeft de werkelijk verwijderde rij terug, met de foto die erbij hoorde.
@@ -3999,10 +4178,14 @@
         <button class="edit-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Bewerken">
           <span class="material-symbols-outlined text-[16px]">edit</span>
         </button>
+        <button class="type-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Type wijzigen">
+          <span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+        </button>
         <button class="delete-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-error hover:border-error/40 transition-colors text-xs shrink-0">
           <span class="material-symbols-outlined text-[16px]">delete</span>
         </button>`;
       item.querySelector(".edit-btn").addEventListener("click", () => editLocation(row));
+      item.querySelector(".type-btn").addEventListener("click", () => openLocationTypeChange(row.type === "brewery" ? "submitted_brewery" : "horeca", row.id, row.naam));
       item.querySelector(".delete-btn").addEventListener("click", async () => {
         if (!confirm(`"${row.naam}" verwijderen? Dit haalt de locatie van de kaart.`)) return;
         // .select() geeft de werkelijk verwijderde rij terug, met de foto die erbij hoorde.
@@ -4021,6 +4204,132 @@
       locListEl.appendChild(item);
     });
   }
+
+  // ---------- Locatietype wijzigen ----------
+  // Verplaatst een locatie tussen vaste brouwerijen, aangemelde brouwerijen,
+  // horeca en overnachtingen via de databasefunctie admin_change_location_type
+  // (supabase/locatietype_wijzigen.sql): eerst een proefrun (p_dry_run) als
+  // voorbeeld, daarna pas de echte wijziging in één transactie.
+  const LTYPE_LABELS = {
+    fixed_brewery: "Vaste brouwerij",
+    submitted_brewery: "Aangemelde brouwerij",
+    horeca: "Horeca (proeflokaal / biergelegenheid)",
+    stay: "Brouwerij met overnachting",
+  };
+  const LTYPE_FIELD_LABELS = {
+    title: "Naam", naam: "Naam", location: "Plaats", plaats: "Plaats", city: "Plaats", about: "Over", beschrijving: "Omschrijving",
+    tags: "Labels", facts: "Weetjes", street: "Straat", house_number: "Huisnummer", postal_code: "Postcode", postcode: "Postcode",
+    straat: "Straat + nr", province: "Provincie", provincie: "Provincie", land: "Land", website: "Website",
+    latitude: "Breedtegraad", longitude: "Lengtegraad", image_url: "Foto", photo_url: "Foto", status: "Status",
+    verblijf_bevestigd: "Overnachting bevestigd",
+  };
+  const ltypeModal = document.getElementById("ltype-modal");
+  const ltypeTarget = document.getElementById("ltype-target");
+  const ltypePreview = document.getElementById("ltype-preview");
+  const ltypeError = document.getElementById("ltype-error");
+  const ltypeApply = document.getElementById("ltype-apply");
+  const ltypeCheck = document.getElementById("ltype-check");
+  let ltypeCurrent = null; // { fromType, id, name }
+
+  function ltypeErrorText(error) {
+    const msg = error.message || String(error);
+    if (error.code === "PGRST202" || /admin_change_location_type/.test(msg) && /find|exist|schema cache/i.test(msg)) {
+      return "De functie voor het wijzigen van het locatietype staat nog niet in de database. Voer eerst supabase/locatietype_wijzigen.sql uit.";
+    }
+    return msg;
+  }
+  function ltypeShowError(message) {
+    ltypeError.textContent = message;
+    ltypeError.classList.remove("hidden");
+  }
+  function ltypeValue(v) {
+    if (v === null || v === undefined || v === "") return '<span class="text-on-surface-variant/60">leeg</span>';
+    if (Array.isArray(v)) return v.length ? v.map((x) => escapeHtml(String(x))).join("<br>") : '<span class="text-on-surface-variant/60">leeg</span>';
+    if (typeof v === "boolean") return v ? "ja" : "nee";
+    return escapeHtml(String(v)).replace(/\n/g, "<br>");
+  }
+
+  function openLocationTypeChange(fromType, id, name) {
+    ltypeCurrent = { fromType, id, name };
+    document.getElementById("ltype-name").textContent = `${name} · nu: ${LTYPE_LABELS[fromType]}`;
+    ltypeTarget.innerHTML = Object.entries(LTYPE_LABELS)
+      .filter(([key]) => key !== fromType)
+      .map(([key, label]) => `<option value="${key}">${escapeHtml(label)}</option>`).join("");
+    ltypePreview.classList.add("hidden");
+    ltypePreview.innerHTML = "";
+    ltypeError.classList.add("hidden");
+    ltypeApply.classList.add("hidden");
+    ltypeModal.classList.remove("hidden");
+  }
+  function closeLocationTypeChange() {
+    ltypeModal.classList.add("hidden");
+    ltypeCurrent = null;
+  }
+  document.getElementById("ltype-close").addEventListener("click", closeLocationTypeChange);
+  ltypeModal.addEventListener("click", (e) => { if (e.target === ltypeModal) closeLocationTypeChange(); });
+  ltypeTarget.addEventListener("change", () => {
+    // Ander doeltype: opnieuw controleren voordat er gewijzigd mag worden.
+    ltypePreview.classList.add("hidden");
+    ltypeApply.classList.add("hidden");
+    ltypeError.classList.add("hidden");
+  });
+
+  async function ltypeCall(dryRun) {
+    return client.rpc("admin_change_location_type", {
+      p_from_type: ltypeCurrent.fromType,
+      p_from_id: ltypeCurrent.id,
+      p_to_type: ltypeTarget.value,
+      p_dry_run: dryRun,
+    });
+  }
+
+  ltypeCheck.addEventListener("click", async () => {
+    if (!ltypeCurrent) return;
+    ltypeError.classList.add("hidden");
+    ltypeApply.classList.add("hidden");
+    ltypeCheck.disabled = true;
+    ltypePreview.classList.remove("hidden");
+    ltypePreview.innerHTML = '<p class="text-on-surface-variant"><span class="spinner"></span> Controleren...</p>';
+    const { data, error } = await ltypeCall(true);
+    ltypeCheck.disabled = false;
+    if (error) {
+      ltypePreview.classList.add("hidden");
+      return ltypeShowError(ltypeErrorText(error));
+    }
+    const rows = Object.entries(data.new_row || {})
+      .map(([k, v]) => `<tr class="border-t border-outline-variant/20"><td class="py-1 pr-3 text-on-surface-variant align-top whitespace-nowrap">${escapeHtml(LTYPE_FIELD_LABELS[k] || k)}</td><td class="py-1 text-on-surface break-words">${ltypeValue(v)}</td></tr>`)
+      .join("");
+    const warnings = (data.warnings || []).map((w) => `<li>${escapeHtml(w)}</li>`).join("");
+    ltypePreview.innerHTML = `
+      <p class="text-on-surface"><strong>${escapeHtml(LTYPE_LABELS[data.from_type])}</strong> &rarr; <strong>${escapeHtml(LTYPE_LABELS[data.to_type])}</strong></p>
+      <ul class="text-on-surface-variant list-disc pl-5">
+        <li>Favorieten die meeverhuizen: ${Number(data.favorites) || 0}</li>
+        <li>Locatie-badges die meeverhuizen: ${Number(data.badge_tags) || 0}</li>
+        <li>Feedberichten die naar deze locatie verwijzen: ${Number(data.feed_items) || 0}</li>
+      </ul>
+      ${warnings ? `<ul class="text-error list-disc pl-5">${warnings}</ul>` : ""}
+      <div><p class="text-xs text-on-surface-variant uppercase tracking-wide font-label mb-1">Zo komt de locatie eruit te zien</p>
+        <table class="w-full text-sm">${rows}</table></div>`;
+    ltypeApply.classList.remove("hidden");
+  });
+
+  ltypeApply.addEventListener("click", async () => {
+    if (!ltypeCurrent) return;
+    const target = LTYPE_LABELS[ltypeTarget.value];
+    if (!confirm(`"${ltypeCurrent.name}" definitief wijzigen naar ${target}?`)) return;
+    ltypeApply.disabled = true;
+    ltypeCheck.disabled = true;
+    const { data, error } = await ltypeCall(false);
+    ltypeApply.disabled = false;
+    ltypeCheck.disabled = false;
+    if (error) return ltypeShowError(ltypeErrorText(error));
+    const name = ltypeCurrent.name;
+    closeLocationTypeChange();
+    alert(`"${name}" is nu: ${target}.\nFavorieten verhuisd: ${data.favorites_moved} (samengevoegd: ${data.favorites_merged}), badges: ${data.badge_tags_moved}, feedberichten: ${data.feed_items_relinked + data.feed_items_unlinked}.`);
+    loadLocationsAdmin();
+    loadFixedBreweries();
+    loadStays();
+  });
 
   // ---------- Brouwerijen met overnachting (brewery_stays) ----------
   // De app toont ze in de kaarttab "Overnachten" (lib/features/map/brewery_stays.dart).
@@ -4187,10 +4496,14 @@
         <button class="edit-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Bewerken">
           <span class="material-symbols-outlined text-[16px]">edit</span>
         </button>
+        <button class="type-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs shrink-0" title="Type wijzigen">
+          <span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+        </button>
         <button class="delete-btn px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-error hover:border-error/40 transition-colors text-xs shrink-0" title="Verwijderen">
           <span class="material-symbols-outlined text-[16px]">delete</span>
         </button>`;
       item.querySelector(".edit-btn").addEventListener("click", () => openStayForm(stay));
+      item.querySelector(".type-btn").addEventListener("click", () => openLocationTypeChange("stay", stay.id, stay.naam));
       item.querySelector(".delete-btn").addEventListener("click", async () => {
         if (!confirm(`"${stay.naam}" verwijderen uit Overnachten?`)) return;
         const { data: deleted, error: deleteError } = await client.from("brewery_stays").delete().eq("id", stay.id).select("*");
@@ -4670,6 +4983,693 @@
     btn.disabled = false;
     imp.refresh();
   }
+
+  // ---------- CSV-import (brouwerijen, evenementen, horeca) ----------
+  // Afgesproken kolomvolgorde (fase 2). Er wordt niets geraden: een waarde die
+  // niet aan het gedocumenteerde formaat voldoet, geeft een fout op die regel.
+  // Alleen regels zonder fouten en zonder dubbel worden na bevestiging
+  // toegevoegd; de rest blijft met de reden zichtbaar in het overzicht.
+  const CSV_BBOX = { latMin: 49.4, latMax: 53.7, lngMin: 2.5, lngMax: 7.3 }; // Nederland en België
+  const CSV_TYPES = {
+    breweries: {
+      title: "Brouwerijen",
+      table: "breweries",
+      columns: ["Brouwerijnaam", "Straat en nr", "Postcode-plaats", "Land", "Latitude en longitude", "Ja/nee proeflokaal-restaurant", "Website", "URL plaatje", "Openingstijden", "Info"],
+      storage: [
+        ["Brouwerijnaam", "title (verplicht)"],
+        ["Straat en nr", "facts: regel \"Adres: Straat nr, Postcode Plaats\" (verplicht)"],
+        ["Postcode-plaats", "location = plaats; postcode in de adresregel van facts (verplicht)"],
+        ["Land", "tags: NEDERLAND of BELGIË (verplicht)"],
+        ["Latitude en longitude", "latitude en longitude (verplicht)"],
+        ["Ja/nee proeflokaal-restaurant", "tags: PROEFLOKAAL bij \"ja\" (verplicht: ja of nee)"],
+        ["Website", "facts: regel \"Website: ...\" (optioneel)"],
+        ["URL plaatje", "image_url (optioneel)"],
+        ["Openingstijden", "facts: regel \"Openingstijden: ...\" (optioneel)"],
+        ["Info", "about (optioneel)"],
+      ],
+    },
+    events: {
+      title: "Evenementen",
+      table: "events",
+      columns: ["Evenementnaam", "Straat en nr", "Postcode-plaats", "Land", "Latitude en longitude", "Type (festival, proeverij, etc.)", "Website", "URL plaatje", "Datum aanvang, tijd en sluittijd", "Info"],
+      storage: [
+        ["Evenementnaam", "name (verplicht)"],
+        ["Straat en nr", "street + house_number (verplicht); ook location_name = \"Straat nr, Plaats\""],
+        ["Postcode-plaats", "postal_code + city (verplicht)"],
+        ["Land", "NIET opgeslagen (de tabel events heeft geen landkolom); alleen gebruikt om postcode en positie te controleren (verplicht)"],
+        ["Latitude en longitude", "latitude en longitude (verplicht)"],
+        ["Type (festival, proeverij, etc.)", "event_type (verplicht; moet een bestaande soort zijn)"],
+        ["Website", "website (optioneel)"],
+        ["URL plaatje", "image_asset (optioneel)"],
+        ["Datum aanvang, tijd en sluittijd", "start_date, end_date en opening_hours \"HH:MM - HH:MM\" (verplicht)"],
+        ["Info", "description (verplicht)"],
+      ],
+    },
+    horeca: {
+      title: "Horeca",
+      table: "horeca_submissions",
+      columns: ["Horeca naam", "Straat en nr", "Postcode-plaats", "Land", "Latitude en longitude", "Ja/nee proeflokaal-restaurant", "Website", "URL plaatje", "Openingstijden", "Info", "Aantal biertaps"],
+      storage: [
+        ["Horeca naam", "naam (verplicht)"],
+        ["Straat en nr", "street + house_number (verplicht)"],
+        ["Postcode-plaats", "postal_code + city (verplicht)"],
+        ["Land", "NIET opgeslagen (geen landkolom in horeca_submissions); alleen gebruikt om postcode en positie te controleren (verplicht)"],
+        ["Latitude en longitude", "latitude en longitude (verplicht)"],
+        ["Ja/nee proeflokaal-restaurant", "geen eigen kolom: als regel \"Proeflokaal/restaurant: ja/nee\" in beschrijving (verplicht: ja of nee)"],
+        ["Website", "website (optioneel)"],
+        ["URL plaatje", "photo_url (optioneel)"],
+        ["Openingstijden", "geen eigen kolom: als regel \"Openingstijden: ...\" in beschrijving (optioneel)"],
+        ["Info", "beschrijving (optioneel)"],
+        ["Aantal biertaps", "geen eigen kolom: als regel \"Aantal biertaps: N\" in beschrijving (optioneel, heel getal)"],
+      ],
+    },
+  };
+  const CSV_GENERAL_RULES = [
+    "Bestand: CSV opgeslagen als UTF-8 (in Excel: \"CSV UTF-8 (door komma's gescheiden)\"). Andere tekencoderingen worden geweigerd.",
+    "Scheidingsteken: puntkomma (;), komma (,) of tab, automatisch herkend aan de eerste regel. Een waarde met het scheidingsteken erin staat tussen dubbele aanhalingstekens (\"...\").",
+    "Kopregel: optioneel. De eerste regel geldt alleen als kopregel als alle kolomnamen overeenkomen met de afgesproken namen (hoofdletters en leestekens maken niet uit).",
+    "Elke regel heeft precies het afgesproken aantal kolommen, in deze volgorde. Lege kolommen aan het eind (van Excel) worden genegeerd; helemaal lege regels ook (dat wordt gemeld).",
+    "Straat en nr: straatnaam gevolgd door het huisnummer, bijv. \"Kolksteeg 3\", \"Schilderweg 214 b\", \"Friesestraatweg 201-2a\", \"Kerkstraat 24 bus 3\". Huisnummer vooraan of ontbrekend = fout.",
+    "Postcode-plaats: Nederland \"1012 AB Amsterdam\" (of \"1012AB Amsterdam\"), België \"1000 Brussel\".",
+    "Land: NL, Nederland of Netherlands; BE, België, Belgie of Belgium.",
+    "Latitude en longitude: eerst breedtegraad, dan lengtegraad, met een punt als decimaalteken, bijv. \"52.3731, 4.8922\" (scheiding met komma, puntkomma of spatie). Een decimale komma (52,3731) wordt geweigerd. De positie moet in Nederland of België liggen.",
+    "Ja/nee: alleen \"ja\" of \"nee\".",
+    "Website: met of zonder https:// (wordt aangevuld). URL plaatje: een directe link die met http:// of https:// begint.",
+  ];
+  const CSV_EVENT_RULES = [
+    "Datum aanvang, tijd en sluittijd (Nederlandse tijd), één van twee vormen:",
+    "• zelfde dag: \"DD-MM-JJJJ HH:MM-HH:MM\", bijv. \"14-03-2027 13:00-18:00\";",
+    "• meerdere dagen of na middernacht: \"DD-MM-JJJJ HH:MM - DD-MM-JJJJ HH:MM\", bijv. \"14-03-2027 20:00 - 15-03-2027 01:00\".",
+    "Een sluittijd vóór of gelijk aan de begintijd is een fout (er wordt niet aangenomen dat het de volgende dag is).",
+    "Type: een bestaande soort (hoofdletters maken niet uit); de lijst met toegestane soorten staat bij een fout.",
+    "Info is verplicht (wordt de beschrijving). De locatienaam wordt \"Straat nr, Plaats\".",
+  ];
+
+  const csvTypeSelect = document.getElementById("csv-type");
+  const csvFileInput = document.getElementById("csv-file");
+  const csvFormatEl = document.getElementById("csv-format");
+  const csvErrorEl = document.getElementById("csv-error");
+  const csvPreviewEl = document.getElementById("csv-preview");
+  const csvSummaryEl = document.getElementById("csv-summary");
+  const csvRowsEl = document.getElementById("csv-rows");
+  const csvImportBtn = document.getElementById("csv-import-btn");
+  const csvStatusEl = document.getElementById("csv-status");
+  const csvResultEl = document.getElementById("csv-result");
+  let csvState = null; // { typeKey, rows, emptyLines, delimiter, fileName }
+
+  function csvNormName(s) {
+    return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  function csvSlug(s) {
+    return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+      .replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  }
+
+  // UTF-8 verplicht: een ongeldig byte geeft een fout in plaats van rare tekens.
+  function csvDecode(buffer) {
+    let text;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
+    } catch (_e) {
+      throw new Error("Het bestand is geen geldige UTF-8. Sla het in Excel op als \"CSV UTF-8 (door komma's gescheiden)\" en probeer opnieuw.");
+    }
+    return text.replace(/^﻿/, "");
+  }
+
+  // RFC 4180: velden tussen "..." mogen het scheidingsteken, regeleinden en
+  // "" (een aanhalingsteken) bevatten. Geeft records met het regelnummer waar
+  // het record begint.
+  function csvParseRecords(text, delimiter) {
+    const records = [];
+    let cells = [], cell = "", inQuotes = false, line = 1, startLine = 1, i = 0, quotedCell = false;
+    const pushCell = () => { cells.push(quotedCell ? cell : cell.trim()); cell = ""; quotedCell = false; };
+    const pushRecord = () => { pushCell(); records.push({ line: startLine, cells }); cells = []; };
+    while (i < text.length) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (text[i + 1] === '"') { cell += '"'; i += 2; continue; }
+          inQuotes = false; i++; continue;
+        }
+        if (ch === "\n") line++;
+        cell += ch; i++; continue;
+      }
+      if (ch === '"' && cell.trim() === "") { inQuotes = true; quotedCell = true; cell = ""; i++; continue; }
+      if (ch === delimiter) { pushCell(); i++; continue; }
+      if (ch === "\r" || ch === "\n") {
+        pushRecord();
+        if (ch === "\r" && text[i + 1] === "\n") i++;
+        i++; line++; startLine = line; continue;
+      }
+      cell += ch; i++;
+    }
+    if (inQuotes) throw new Error(`Een aanhalingsteken (") dat begint op regel ${startLine} wordt nergens gesloten.`);
+    if (cell !== "" || cells.length) pushRecord();
+    return records.map((r) => ({ line: r.line, cells: r.cells.map((c) => c.trim()) }));
+  }
+
+  // Scheidingsteken: het teken waarmee de eerste regel precies het verwachte
+  // aantal kolommen geeft (voorkeur ; dan tab dan ,).
+  function csvDetectDelimiter(text, expected) {
+    const firstLineEnd = (() => {
+      let q = false;
+      for (let i = 0; i < text.length; i++) {
+        if (text[i] === '"') q = !q;
+        else if (!q && (text[i] === "\n" || text[i] === "\r")) return i;
+      }
+      return text.length;
+    })();
+    const first = text.slice(0, firstLineEnd);
+    const counts = {};
+    for (const d of [";", "\t", ","]) {
+      try {
+        const rec = csvParseRecords(first, d)[0];
+        const cells = rec ? rec.cells.slice() : [];
+        while (cells.length > expected && cells[cells.length - 1] === "") cells.pop();
+        counts[d] = cells.length;
+      } catch (_e) {
+        counts[d] = 0;
+      }
+    }
+    const exact = [";", "\t", ","].find((d) => counts[d] === expected);
+    if (exact) return { delimiter: exact, sure: true };
+    const best = [";", "\t", ","].reduce((a, b) => (counts[b] > counts[a] ? b : a));
+    return { delimiter: best, sure: false, found: counts[best] };
+  }
+
+  function csvParseCountry(v) {
+    const n = csvNormName(v);
+    if (["nl", "nederland", "netherlands"].includes(n)) return "NL";
+    if (["be", "belgie", "belgium"].includes(n)) return "BE";
+    return null;
+  }
+
+  function csvParseCoords(v) {
+    const raw = String(v ?? "").trim();
+    if (!raw) return { error: "Latitude en longitude ontbreken." };
+    const m = raw.match(/^(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)$/);
+    if (!m) {
+      if (/\d,\d/.test(raw)) return { error: `"${raw}": decimale komma's zijn niet toegestaan. Gebruik een punt, bijv. "52.3731, 4.8922".` };
+      return { error: `"${raw}" is geen geldige positie. Verwacht "breedtegraad, lengtegraad", bijv. "52.3731, 4.8922".` };
+    }
+    const lat = Number(m[1]), lng = Number(m[2]);
+    const inBox = (a, b) => a >= CSV_BBOX.latMin && a <= CSV_BBOX.latMax && b >= CSV_BBOX.lngMin && b <= CSV_BBOX.lngMax;
+    if (Math.abs(lat) > 90 || Math.abs(lng) > 180) return { error: `"${raw}" ligt buiten het geldige bereik (breedtegraad -90 tot 90, lengtegraad -180 tot 180).` };
+    if (!inBox(lat, lng)) {
+      if (inBox(lng, lat)) return { error: `"${raw}": breedte- en lengtegraad lijken omgedraaid. Eerst de breedtegraad (bijv. 52.37), dan de lengtegraad (bijv. 4.89).` };
+      return { error: `"${raw}" ligt niet in Nederland of België.` };
+    }
+    return { lat, lng };
+  }
+
+  // Straat + huisnummer; het huisnummer staat aan het eind (met toevoeging).
+  function csvSplitStreet(v) {
+    const raw = String(v ?? "").trim().replace(/\s+/g, " ");
+    const m = raw.match(/^(.*?[^\d\s].*?)\s+(\d+(?:\s?[a-zA-Z]{1,3}\b)?(?:\s?[-\/]\s?\d+[a-zA-Z]?)?(?:\s(?:bis|ter|bus\s?\d+[a-zA-Z]?|[a-zA-Z]))?)$/i);
+    if (!m) return null;
+    return { street: m[1].replace(/[,\s]+$/, ""), number: m[2] };
+  }
+
+  function csvSplitPostal(v, country) {
+    const raw = String(v ?? "").trim().replace(/\s+/g, " ");
+    if (!raw) return { error: "Postcode-plaats ontbreekt." };
+    if (country === "NL") {
+      const m = raw.match(/^([1-9]\d{3}) ?([A-Za-z]{2})[ ,]+(.+)$/);
+      if (!m) return { error: `"${raw}" is geen Nederlandse postcode met plaats. Verwacht bijv. "1012 AB Amsterdam".` };
+      return { postal: `${m[1]} ${m[2].toUpperCase()}`, city: m[3].trim() };
+    }
+    if (country === "BE") {
+      if (/^\d{4} ?[A-Z]{2} /.test(raw) || /^\d{4}[A-Za-z]{2} /.test(raw)) return { error: `"${raw}" lijkt een Nederlandse postcode, maar het land is België.` };
+      const m = raw.match(/^([1-9]\d{3})[ ,]+(.+)$/);
+      if (!m) return { error: `"${raw}" is geen Belgische postcode met plaats. Verwacht bijv. "1000 Brussel".` };
+      return { postal: m[1], city: m[2].trim() };
+    }
+    return { error: "Postcode-plaats kan pas gecontroleerd worden als het land klopt." };
+  }
+
+  function csvYesNo(v) {
+    const n = String(v ?? "").trim().toLowerCase();
+    return n === "ja" ? true : n === "nee" ? false : null;
+  }
+
+  function csvWebsite(v) {
+    const raw = String(v ?? "").trim();
+    if (!raw) return { value: null };
+    if (/\s/.test(raw)) return { error: `Website "${raw}" bevat spaties.` };
+    const url = /^https?:\/\//i.test(raw) ? raw : (/^[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/.*)?$/i.test(raw) ? normalizeWebsite(raw) : null);
+    try {
+      if (url && new URL(url).hostname.includes(".")) return { value: url };
+    } catch (_e) { /* hieronder */ }
+    return { error: `Website "${raw}" is geen geldig webadres.` };
+  }
+
+  function csvImageUrl(v) {
+    const raw = String(v ?? "").trim();
+    if (!raw) return { value: null };
+    try {
+      if (/^https?:\/\//i.test(raw) && !/\s/.test(raw) && new URL(raw).hostname) return { value: raw };
+    } catch (_e) { /* hieronder */ }
+    return { error: `URL plaatje "${raw}" moet een volledige link zijn die met http:// of https:// begint.` };
+  }
+
+  // Nederlandse tijd (Europe/Amsterdam, met zomer- en wintertijd) -> UTC, via
+  // Intl zodat de tijdzone van de beheerderscomputer niet uitmaakt.
+  const csvAmsFormat = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Amsterdam", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" });
+  function csvAmsParts(ms) {
+    const p = Object.fromEntries(csvAmsFormat.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
+    return { y: +p.year, mo: +p.month, d: +p.day, h: +p.hour, mi: +p.minute };
+  }
+  function csvAmsterdamToUtc(y, mo, d, h, mi) {
+    const naive = Date.UTC(y, mo - 1, d, h, mi);
+    const check = new Date(naive);
+    if (check.getUTCFullYear() !== y || check.getUTCMonth() !== mo - 1 || check.getUTCDate() !== d || h > 23 || mi > 59) return { error: "bestaat niet" };
+    const offsetAt = (ms) => { const p = csvAmsParts(ms); return Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - ms; };
+    const candidates = [...new Set([naive - offsetAt(naive - 3 * 3600e3), naive - offsetAt(naive + 3 * 3600e3)])];
+    const valid = candidates.filter((ms) => { const p = csvAmsParts(ms); return p.y === y && p.mo === mo && p.d === d && p.h === h && p.mi === mi; });
+    if (!valid.length) return { error: "bestaat niet in Nederlandse tijd (overgang naar zomertijd)" };
+    if (valid.length > 1) return { error: "komt twee keer voor in Nederlandse tijd (overgang naar wintertijd); kies een ander tijdstip" };
+    return { ms: valid[0] };
+  }
+
+  function csvParseEventDate(v) {
+    const raw = String(v ?? "").trim().replace(/\s+/g, " ");
+    if (!raw) return { error: "Datum aanvang, tijd en sluittijd ontbreekt." };
+    const pad = (n) => String(n).padStart(2, "0");
+    let s, e;
+    let m = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{1,2}):(\d{2}) ?- ?(\d{1,2}):(\d{2})$/);
+    if (m) {
+      s = [+m[3], +m[2], +m[1], +m[4], +m[5]];
+      e = [+m[3], +m[2], +m[1], +m[6], +m[7]];
+    } else {
+      m = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4}) (\d{1,2}):(\d{2}) ?- ?(\d{1,2})-(\d{1,2})-(\d{4}) (\d{1,2}):(\d{2})$/);
+      if (!m) return { error: `"${raw}" heeft niet het afgesproken formaat "DD-MM-JJJJ HH:MM-HH:MM" of "DD-MM-JJJJ HH:MM - DD-MM-JJJJ HH:MM".` };
+      s = [+m[3], +m[2], +m[1], +m[4], +m[5]];
+      e = [+m[8], +m[7], +m[6], +m[9], +m[10]];
+    }
+    if (s[0] < 2000 || s[0] > 2100 || e[0] < 2000 || e[0] > 2100) return { error: `"${raw}": jaartal ongeldig.` };
+    const start = csvAmsterdamToUtc(...s), end = csvAmsterdamToUtc(...e);
+    if (start.error) return { error: `Begintijd in "${raw}" ${start.error}.` };
+    if (end.error) return { error: `Sluittijd in "${raw}" ${end.error}.` };
+    if (end.ms <= start.ms) return { error: `"${raw}": de sluittijd ligt niet na de begintijd. Eindigt het evenement na middernacht, gebruik dan "DD-MM-JJJJ HH:MM - DD-MM-JJJJ HH:MM".` };
+    return {
+      start: new Date(start.ms).toISOString(),
+      end: new Date(end.ms).toISOString(),
+      openingHours: `${pad(s[3])}:${pad(s[4])} - ${pad(e[3])}:${pad(e[4])}`,
+      startDay: `${s[0]}-${pad(s[1])}-${pad(s[2])}`,
+    };
+  }
+
+  function csvIsHeader(cells, columns) {
+    const short = (c) => csvNormName(c.replace(/\(.*\)/, ""));
+    return cells.length >= columns.length && columns.every((c, i) => {
+      const n = csvNormName(cells[i]);
+      return n === csvNormName(c) || n === short(c);
+    });
+  }
+  function csvLooksLikeHeader(cells, columns) {
+    const short = (c) => csvNormName(c.replace(/\(.*\)/, ""));
+    const hits = columns.filter((c, i) => { const n = csvNormName(cells[i]); return n && (n === csvNormName(c) || n === short(c)); }).length;
+    return hits >= 3;
+  }
+
+  // Zet één CSV-regel om naar de waarden voor de database, met alle fouten.
+  function csvBuildRow(typeKey, rec, ctx) {
+    const def = CSV_TYPES[typeKey];
+    const errors = [], warnings = [];
+    const cells = rec.cells.slice();
+    while (cells.length > def.columns.length && cells[cells.length - 1] === "") cells.pop();
+    const row = { line: rec.line, cells, errors, warnings, name: cells[0] || "", place: "", values: null, key: null, status: "fout" };
+    if (cells.length !== def.columns.length) {
+      errors.push(`${cells.length} kolommen gevonden, verwacht ${def.columns.length} (${def.columns.join(" | ")}).`);
+      return row;
+    }
+    const col = (i) => cells[i];
+    const name = col(0);
+    if (!name) errors.push(`${def.columns[0]} ontbreekt.`);
+    const country = csvParseCountry(col(3));
+    if (!country) errors.push(`Land "${col(3)}" is onbekend. Gebruik NL/Nederland/Netherlands of BE/België/Belgie/Belgium.`);
+    const streetParts = csvSplitStreet(col(1));
+    if (!col(1)) errors.push("Straat en nr ontbreekt.");
+    else if (!streetParts) errors.push(`"${col(1)}": geen huisnummer aan het eind gevonden. Verwacht bijv. "Kolksteeg 3".`);
+    const postal = country ? csvSplitPostal(col(2), country) : (col(2) ? null : { error: "Postcode-plaats ontbreekt." });
+    if (postal && postal.error) errors.push(postal.error);
+    const coords = csvParseCoords(col(4));
+    if (coords.error) errors.push(coords.error);
+    const website = csvWebsite(col(6));
+    if (website.error) errors.push(website.error);
+    const image = csvImageUrl(col(7));
+    if (image.error) errors.push(image.error);
+    const city = postal && !postal.error ? postal.city : "";
+    row.place = city || col(2);
+    const address = streetParts && postal && !postal.error ? `${streetParts.street} ${streetParts.number}, ${postal.postal} ${postal.city}` : "";
+
+    if (typeKey === "breweries") {
+      const taproom = csvYesNo(col(5));
+      if (taproom === null) errors.push(`${def.columns[5]} "${col(5)}" moet "ja" of "nee" zijn.`);
+      if (errors.length) return row;
+      row.values = {
+        title: name,
+        location: city,
+        about: col(9),
+        tags: [country === "BE" ? "BELGIË" : "NEDERLAND", ...(taproom ? ["PROEFLOKAAL"] : [])],
+        facts: [`Adres: ${address}`, ...(website.value ? [`Website: ${website.value}`] : []), ...(col(8) ? [`Openingstijden: ${col(8)}`] : [])],
+        latitude: coords.lat,
+        longitude: coords.lng,
+        image_url: image.value,
+      };
+      row.key = `${csvSlug(name)}|${csvSlug(city)}`;
+    } else if (typeKey === "horeca") {
+      const taproom = csvYesNo(col(5));
+      if (taproom === null) errors.push(`${def.columns[5]} "${col(5)}" moet "ja" of "nee" zijn.`);
+      const taps = col(10);
+      if (taps && !/^\d+$/.test(taps)) errors.push(`Aantal biertaps "${taps}" moet een heel getal zijn (of leeg).`);
+      if (errors.length) return row;
+      const extra = [`Proeflokaal/restaurant: ${taproom ? "ja" : "nee"}`, ...(col(8) ? [`Openingstijden: ${col(8)}`] : []), ...(taps ? [`Aantal biertaps: ${Number(taps)}`] : [])];
+      row.values = {
+        naam: name,
+        beschrijving: [col(9), ...extra].filter(Boolean).join("\n"),
+        street: streetParts.street,
+        house_number: streetParts.number,
+        postal_code: postal.postal,
+        city,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        website: website.value,
+        photo_url: image.value,
+        bron: "csv_horeca",
+        bron_id: `${csvSlug(name)}-${csvSlug(city)}`,
+      };
+      row.key = `${csvSlug(name)}|${csvSlug(city)}`;
+    } else {
+      const typeRaw = col(5);
+      const type = (ctx.eventTypes || []).find((t) => t.toLowerCase() === typeRaw.trim().toLowerCase());
+      if (!typeRaw) errors.push("Type ontbreekt.");
+      else if (!type) errors.push(`Type "${typeRaw}" is onbekend. Toegestaan: ${(ctx.eventTypes || []).join(", ")}.`);
+      const date = csvParseEventDate(col(8));
+      if (date.error) errors.push(date.error);
+      if (!col(9)) errors.push("Info ontbreekt (verplicht: wordt de beschrijving van het evenement).");
+      if (errors.length) return row;
+      if (Date.parse(date.end) < Date.now()) warnings.push("Dit evenement is al voorbij.");
+      row.values = {
+        name,
+        event_type: type,
+        start_date: date.start,
+        end_date: date.end,
+        opening_hours: date.openingHours,
+        street: streetParts.street,
+        house_number: streetParts.number,
+        postal_code: postal.postal,
+        city,
+        location_name: `${streetParts.street} ${streetParts.number}, ${city}`,
+        description: col(9),
+        website: website.value,
+        image_asset: image.value,
+        latitude: coords.lat,
+        longitude: coords.lng,
+        province: null,
+        bron: "csv_evenementen",
+        bron_id: `${csvSlug(name)}-${csvSlug(city)}`,
+      };
+      row.key = `${csvSlug(name)}|${date.startDay}|${csvSlug(city)}`;
+    }
+    row.status = "ok";
+    return row;
+  }
+
+  async function csvFetchAll(table, columns) {
+    const all = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await client.from(table).select(columns).order("id", { ascending: true }).range(from, from + 999);
+      if (error) throw new Error(`${table} ophalen mislukt: ${error.message}`);
+      all.push(...(data || []));
+      if (!data || data.length < 1000) return all;
+    }
+  }
+
+  function csvAmsDay(iso) {
+    const p = csvAmsParts(Date.parse(iso));
+    return `${p.y}-${String(p.mo).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+  }
+
+  // Sleutels van wat al in de database staat (naam + plaats, bij evenementen ook de begindag).
+  async function csvExistingKeys(typeKey) {
+    if (typeKey === "breweries") {
+      const rows = await csvFetchAll("breweries", "id,title,location");
+      return { keys: new Set(rows.map((r) => `${csvSlug(r.title)}|${csvSlug(r.location)}`)) };
+    }
+    if (typeKey === "horeca") {
+      const rows = await csvFetchAll("horeca_submissions", "id,naam,city");
+      return { keys: new Set(rows.map((r) => `${csvSlug(r.naam)}|${csvSlug(r.city)}`)) };
+    }
+    const rows = await csvFetchAll("events", "id,name,start_date,city,event_type");
+    const types = new Map();
+    [...EVENT_TYPES, ...rows.map((r) => r.event_type)].forEach((t) => {
+      const v = String(t ?? "").trim();
+      if (v && !types.has(v.toLowerCase())) types.set(v.toLowerCase(), v);
+    });
+    return {
+      keys: new Set(rows.map((r) => `${csvSlug(r.name)}|${csvAmsDay(r.start_date)}|${csvSlug(r.city)}`)),
+      eventTypes: [...types.values()].sort((a, b) => a.localeCompare(b, "nl")),
+    };
+  }
+
+  function csvMarkDuplicates(rows, existingKeys) {
+    const seen = new Map();
+    rows.forEach((row) => {
+      if (row.status !== "ok") return;
+      if (existingKeys.has(row.key)) {
+        row.status = "dubbel";
+        row.errors.push("Staat al in de database (zelfde naam en plaats" + (row.key.split("|").length === 3 ? " en begindatum" : "") + ").");
+      } else if (seen.has(row.key)) {
+        row.status = "dubbel";
+        row.errors.push(`Dubbel in dit bestand: zelfde als regel ${seen.get(row.key)}.`);
+      } else {
+        seen.set(row.key, row.line);
+      }
+    });
+  }
+
+  // Leest en controleert het bestand; geeft het overzicht terug (ook voor tests).
+  async function csvAnalyze(typeKey, text) {
+    const def = CSV_TYPES[typeKey];
+    const { delimiter, sure, found } = csvDetectDelimiter(text, def.columns.length);
+    const records = csvParseRecords(text, delimiter);
+    const notes = [];
+    if (!sure) notes.push(`De eerste regel heeft met geen enkel scheidingsteken ${def.columns.length} kolommen (gevonden: ${found}). Gelezen met "${delimiter === "\t" ? "tab" : delimiter}".`);
+    const emptyLines = [];
+    let dataRecords = records.filter((r) => {
+      if (r.cells.every((c) => c === "")) { emptyLines.push(r.line); return false; }
+      return true;
+    });
+    let headerRow = null;
+    if (dataRecords.length && csvIsHeader(dataRecords[0].cells, def.columns)) {
+      headerRow = dataRecords[0].line;
+      dataRecords = dataRecords.slice(1);
+    }
+    const existing = await csvExistingKeys(typeKey);
+    const rows = dataRecords.map((rec, idx) => {
+      if (idx === 0 && headerRow === null && csvLooksLikeHeader(rec.cells, def.columns)) {
+        const diffs = def.columns.map((c, i) => (csvNormName(rec.cells[i]) === csvNormName(c) ? null : `kolom ${i + 1} heet "${rec.cells[i] ?? ""}", verwacht "${c}"`)).filter(Boolean);
+        return { line: rec.line, cells: rec.cells, name: rec.cells[0] || "", place: "", errors: [`Lijkt een kopregel, maar wijkt af van de afgesproken kolommen: ${diffs.join("; ")}.`], warnings: [], status: "fout" };
+      }
+      return csvBuildRow(typeKey, rec, { eventTypes: existing.eventTypes });
+    });
+    csvMarkDuplicates(rows, existing.keys);
+    return { typeKey, rows, emptyLines, headerRow, delimiter, notes };
+  }
+
+  function csvRenderFormat() {
+    const def = CSV_TYPES[csvTypeSelect.value];
+    const rules = csvTypeSelect.value === "events" ? [...CSV_GENERAL_RULES, ...CSV_EVENT_RULES] : CSV_GENERAL_RULES;
+    csvFormatEl.innerHTML = `
+      <div>
+        <p class="text-on-surface font-label text-xs uppercase tracking-wide mb-1">Kolomvolgorde en opslag (${def.columns.length} kolommen)</p>
+        <ol class="list-decimal ml-5 flex flex-col gap-1">${def.storage.map(([c, s]) => `<li><span class="text-on-surface">${escapeHtml(c)}</span> → ${escapeHtml(s)}</li>`).join("")}</ol>
+      </div>
+      <div>
+        <p class="text-on-surface font-label text-xs uppercase tracking-wide mb-1">Regels</p>
+        <ul class="flex flex-col gap-1">${rules.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>
+      </div>
+      <p>Voorbeeldregel: <code class="text-on-surface break-all">${escapeHtml(csvExampleLine(csvTypeSelect.value))}</code></p>`;
+  }
+  function csvExampleLine(typeKey) {
+    if (typeKey === "breweries") return 'Brouwerij Voorbeeld;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;ja;www.voorbeeld.nl;https://www.voorbeeld.nl/foto.jpg;Do-zo 14:00-22:00;Korte beschrijving';
+    if (typeKey === "horeca") return 'Café Voorbeeld;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;nee;www.voorbeeld.nl;;Dagelijks 12:00-01:00;Speciaalbiercafé;18';
+    return 'Bokbierfeest Voorbeeld;Grote Markt 1;1000 Brussel;BE;50.8467, 4.3525;Festival;www.voorbeeld.be;;14-03-2027 13:00-18:00;Korte beschrijving van het evenement';
+  }
+
+  function csvResetPreview() {
+    csvState = null;
+    csvErrorEl.classList.add("hidden");
+    csvPreviewEl.classList.add("hidden");
+    csvResultEl.classList.add("hidden");
+    csvResultEl.innerHTML = "";
+    csvRowsEl.innerHTML = "";
+    csvStatusEl.textContent = "";
+    csvImportBtn.disabled = true;
+  }
+
+  function csvStatusBadge(row) {
+    const styles = {
+      ok: ["Klaar", "bg-success/15 text-success"],
+      fout: ["Fout", "bg-error/15 text-error"],
+      dubbel: ["Dubbel", "bg-primary/15 text-primary"],
+      imported: ["Geïmporteerd", "bg-success/15 text-success"],
+      failed: ["Mislukt", "bg-error/15 text-error"],
+    };
+    const [label, cls] = styles[row.status] || [row.status, ""];
+    return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wide font-label ${cls}">${escapeHtml(label)}</span>`;
+  }
+
+  function csvRenderPreview() {
+    const { rows, emptyLines, headerRow, notes, typeKey, fileName } = csvState;
+    const ok = rows.filter((r) => r.status === "ok").length;
+    const bad = rows.filter((r) => r.status === "fout").length;
+    const dup = rows.filter((r) => r.status === "dubbel").length;
+    const parts = [
+      `<strong>${escapeHtml(fileName)}</strong> (${escapeHtml(CSV_TYPES[typeKey].title)}): ${rows.length} regels gelezen`,
+      `${ok} klaar om te importeren`,
+      `${bad} met fouten`,
+      `${dup} dubbel`,
+    ];
+    let html = parts.join(" · ") + ".";
+    if (headerRow) html += ` Kopregel herkend (regel ${headerRow}).`;
+    if (emptyLines.length) html += ` Lege regels genegeerd: ${emptyLines.join(", ")}.`;
+    if (notes.length) html += `<br><span class="text-error">${notes.map(escapeHtml).join(" ")}</span>`;
+    if (bad || dup) html += `<br>Regels met een fout of dubbel worden <strong>niet</strong> geïmporteerd; pas ze aan in het bestand en upload opnieuw als ze wel mee moeten.`;
+    const notStored = CSV_TYPES[typeKey].storage.filter(([, s]) => /NIET opgeslagen|geen eigen kolom/.test(s)).map(([c, s]) => `${c}: ${s}`);
+    if (notStored.length) html += `<br><span class="text-on-surface-variant">Kolommen zonder eigen databaseveld: ${notStored.map(escapeHtml).join(" · ")}</span>`;
+    csvSummaryEl.innerHTML = html;
+    csvRenderRows();
+    csvImportBtn.disabled = ok === 0;
+    csvImportBtn.textContent = ok ? `${ok} regel${ok === 1 ? "" : "s"} importeren` : "Niets te importeren";
+    csvPreviewEl.classList.remove("hidden");
+  }
+
+  async function csvHandleFile() {
+    csvResetPreview();
+    const file = csvFileInput.files && csvFileInput.files[0];
+    if (!file) return;
+    const typeKey = csvTypeSelect.value;
+    csvStatusEl.textContent = "";
+    try {
+      const buffer = await file.arrayBuffer();
+      const text = csvDecode(buffer);
+      if (!text.trim()) throw new Error("Het bestand is leeg.");
+      const result = await csvAnalyze(typeKey, text);
+      if (!result.rows.length) throw new Error("Het bestand bevat geen gegevensregels.");
+      csvState = { ...result, fileName: file.name };
+      csvRenderPreview();
+    } catch (e) {
+      csvErrorEl.textContent = e.message;
+      csvErrorEl.classList.remove("hidden");
+    }
+  }
+
+  // Voegt een reeks rijen toe; mislukt de reeks, dan per rij opnieuw zodat de
+  // fout bij de juiste regel staat.
+  async function csvInsertBatch(table, payloads, rows) {
+    const { data, error } = await client.from(table).insert(payloads).select("id");
+    if (!error && data && data.length === payloads.length) {
+      rows.forEach((r) => (r.status = "imported"));
+      return;
+    }
+    for (let i = 0; i < payloads.length; i++) {
+      const { data: one, error: oneError } = await client.from(table).insert(payloads[i]).select("id");
+      if (oneError || !one || !one.length) {
+        rows[i].status = "failed";
+        rows[i].errors.push(`Database: ${oneError ? oneError.message : "niet toegevoegd (geen rechten?)"}`);
+      } else {
+        rows[i].status = "imported";
+      }
+    }
+  }
+
+  async function csvRunImport() {
+    if (!csvState) return;
+    const { typeKey, rows } = csvState;
+    const def = CSV_TYPES[typeKey];
+    const ready = rows.filter((r) => r.status === "ok");
+    const skipped = rows.length - ready.length;
+    if (!ready.length) return;
+    if (!confirm(`${ready.length} ${def.title.toLowerCase()} importeren in ${def.table}?` + (skipped ? `\n\n${skipped} regel(s) met een fout of dubbel worden NIET geïmporteerd (zie het overzicht).` : ""))) return;
+    csvImportBtn.disabled = true;
+    csvFileInput.disabled = true;
+    csvTypeSelect.disabled = true;
+    csvResultEl.classList.add("hidden");
+    try {
+      const adminId = await currentAdminId();
+      if (!adminId) throw new Error("Je bent niet meer ingelogd. Log opnieuw in.");
+      // Vlak voor het importeren opnieuw controleren op dubbelen (iemand anders
+      // kan intussen iets toegevoegd hebben).
+      csvStatusEl.textContent = "Controleren op dubbelen...";
+      const existing = await csvExistingKeys(typeKey);
+      csvMarkDuplicates(ready, existing.keys);
+      const todo = ready.filter((r) => r.status === "ok");
+      const now = new Date().toISOString();
+      const BATCH = 100;
+      for (let i = 0; i < todo.length; i += BATCH) {
+        csvStatusEl.textContent = `Bezig... ${Math.min(i + BATCH, todo.length)} van ${todo.length}`;
+        const chunk = todo.slice(i, i + BATCH);
+        if (typeKey === "breweries") {
+          // id heeft geen automatische waarde: volgende vrije nummers nemen
+          // (zelfde aanpak als "Nieuwe brouwerij").
+          const { data: top, error: topError } = await client.from("breweries").select("id").order("id", { ascending: false }).limit(1);
+          if (topError) throw new Error(topError.message);
+          const base = top[0]?.id ?? 1000;
+          await csvInsertBatch("breweries", chunk.map((r, j) => ({ id: base + 1 + j, ...r.values })), chunk);
+        } else if (typeKey === "horeca") {
+          await csvInsertBatch("horeca_submissions", chunk.map((r) => ({ ...r.values, user_id: adminId, status: "approved", approved_at: now, approved_by: adminId })), chunk);
+        } else {
+          await csvInsertBatch("events", chunk.map((r) => ({
+            ...r.values, user_id: adminId, status: "approved", approved_at: now, approved_by: adminId,
+            ticket_regular: false, ticket_beer: false, ticket_vip: false, price: 0, price_incl_btw: true, price_excl_btw: false,
+          })), chunk);
+        }
+      }
+      const imported = rows.filter((r) => r.status === "imported").length;
+      const failed = rows.filter((r) => r.status === "failed");
+      const notImported = rows.filter((r) => r.status !== "imported");
+      csvStatusEl.textContent = "";
+      csvResultEl.className = `text-sm rounded-lg px-3 py-2 border ${failed.length ? "text-error bg-error/10 border-error/30" : "text-success bg-success/10 border-success/30"}`;
+      csvResultEl.innerHTML = `Klaar: ${imported} van ${rows.length} regels geïmporteerd.` +
+        (notImported.length ? `<br>Niet geïmporteerd (${notImported.length}): ${notImported.map((r) => `regel ${r.line}${r.name ? ` (${escapeHtml(r.name)})` : ""}: ${escapeHtml(r.errors[r.errors.length - 1] || r.status)}`).join("<br>")}` : "");
+      csvResultEl.classList.remove("hidden");
+      if (typeKey === "events" && typeof loadPublishedEvents === "function") loadPublishedEvents();
+      if (typeKey === "breweries" && typeof loadFixedBreweries === "function") loadFixedBreweries();
+      if (typeKey === "horeca" && typeof loadLocationsAdmin === "function") loadLocationsAdmin();
+    } catch (e) {
+      csvStatusEl.textContent = "";
+      csvResultEl.className = "text-sm rounded-lg px-3 py-2 border text-error bg-error/10 border-error/30";
+      csvResultEl.textContent = `Import gestopt: ${e.message}. Regels met status "Geïmporteerd" staan in de database; de rest niet.`;
+      csvResultEl.classList.remove("hidden");
+    }
+    csvRenderRows();
+    csvFileInput.disabled = false;
+    csvTypeSelect.disabled = false;
+    csvImportBtn.disabled = true;
+    csvImportBtn.textContent = "Importeren afgerond";
+  }
+
+  function csvRenderRows() {
+    csvRowsEl.innerHTML = csvState.rows.map((r) => `
+      <tr class="border-t border-outline-variant/20 align-top">
+        <td class="px-2 py-2 text-on-surface-variant">${r.line}</td>
+        <td class="px-2 py-2 text-on-surface">${escapeHtml(r.name)}</td>
+        <td class="px-2 py-2 text-on-surface-variant">${escapeHtml(r.place)}</td>
+        <td class="px-2 py-2">${csvStatusBadge(r)}</td>
+        <td class="px-2 py-2 text-on-surface-variant">${[...r.errors, ...r.warnings.map((w) => `Let op: ${w}`)].map(escapeHtml).join("<br>")}</td>
+      </tr>`).join("");
+  }
+
+  csvTypeSelect.addEventListener("change", () => {
+    csvRenderFormat();
+    csvResetPreview();
+    csvFileInput.value = "";
+  });
+  csvFileInput.addEventListener("change", csvHandleFile);
+  csvImportBtn.addEventListener("click", csvRunImport);
+  csvRenderFormat();
 
   // ---------- Statistieken ----------
   const statsGridEl = document.getElementById("stats-grid");

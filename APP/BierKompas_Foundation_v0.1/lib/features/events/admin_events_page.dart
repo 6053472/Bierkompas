@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'event_create.dart';
+import '../../core/theme/app_theme.dart';
 
 const _bg = Color(0xFF1E1712);
 const _card = Color(0xFF2C221C);
@@ -276,7 +277,7 @@ class _AdminEventsPageState extends State<AdminEventsPage> {
       backgroundColor: _card,
       onRefresh: _load,
       child: ListView.builder(
-        padding: const EdgeInsets.all(16),
+        padding: BkLayout.pagePadding(context, top: 16, bottom: 16, minPadding: 16, maxWidth: BkLayout.contentMaxWidth),
         itemCount: events.length,
         itemBuilder: (context, index) => _buildCard(events[index]),
       ),

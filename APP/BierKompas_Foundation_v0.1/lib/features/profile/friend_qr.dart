@@ -122,12 +122,7 @@ class _ScanFriendQrPageState extends State<ScanFriendQrPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: _card,
-        foregroundColor: _onSurface,
-        elevation: 0,
-        title: Text('Scan QR-code', style: GoogleFonts.inter(fontWeight: FontWeight.w600)),
-      ),
+      appBar: AppBar(title: const Text('Scan QR-code')),
       body: Stack(
         children: [
           MobileScanner(controller: _controller, onDetect: _onDetect),

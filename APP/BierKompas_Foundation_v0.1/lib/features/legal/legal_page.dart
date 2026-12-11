@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../auth/auth_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _bg = Color(0xFF1E1712);
 const _card = Color(0xFF2C221C);
@@ -52,7 +53,7 @@ class LegalPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
+          padding: BkLayout.pagePadding(context, top: 20, bottom: 40, minPadding: 20),
           children: [
             Text(version, style: GoogleFonts.inter(color: _muted, fontSize: 12)),
             const SizedBox(height: 16),

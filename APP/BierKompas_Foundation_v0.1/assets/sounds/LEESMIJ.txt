@@ -1,0 +1,10 @@
+Geluidseffecten BierKompas (aan te leveren door Huub)
+
+Zet hier precies deze drie bestanden neer (kort, bij voorkeur < 1 seconde, mp3):
+  chat_send.mp3     - bij het versturen van een chatbericht
+  chat_receive.mp3  - bij een binnenkomend chatbericht terwijl de chat open is
+  cheer.mp3         - bij een geslaagde proost
+
+Ontbreekt een bestand, dan klinkt er niets en werkt de app gewoon.
+Na het toevoegen: nieuwe build maken (lib/shared/sound_effects.dart leest ze).
+Gebruik alleen geluiden waarvan BierKompas de rechten heeft.

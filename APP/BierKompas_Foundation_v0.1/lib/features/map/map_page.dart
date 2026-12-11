@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
@@ -24,7 +25,8 @@ import 'friend_location_service.dart';
 import 'horeca.dart';
 import 'horeca_submission_page.dart';
 import 'horeca_submission_service.dart';
-import '../../shared/profile_avatar_button.dart';
+import 'marker_preview_card.dart';
+import '../../shared/ui/bk_tab_header.dart';
 import '../../shared/linkified_text.dart';
 import '../../shared/route_launcher.dart';
 import '../../shared/share_sheet.dart';
@@ -38,12 +40,16 @@ class MapPage extends StatefulWidget {
     super.key,
     this.avatarUrl,
     this.onProfileTap,
+    this.onLogoTap,
     this.streak = 0,
     this.onOpenEvent,
   });
 
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
+
+  /// Tik op het BierKompas-logo: terug naar Home.
+  final VoidCallback? onLogoTap;
   final int streak;
 
   /// Opent een evenement (id uit de tabel `events`) in de Agenda.
@@ -175,6 +181,14 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   int? _selectedHorecaIndex;
   AnimationController? _mapAnimController;
 
+  // Compacte preview boven een brouwerij- of horecamarker (een [Brewery] of
+  // [HorecaVenue]). Computer: bij hover. Telefoon: na de eerste tik; de
+  // tweede tik (of een tik op de preview) opent het volledige detailvenster.
+  Object? _previewItem;
+  Timer? _previewHideTimer;
+  // Soort aanwijzer van de laatste tik op een marker (muis of touch).
+  PointerDeviceKind? _lastMarkerPointerKind;
+
   @override
   void initState() {
     super.initState();
@@ -266,6 +280,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
     setState(() {
       _selectedIndex = null;
       _selectedHorecaIndex = null;
+      _previewItem = null;
     });
     _nearbyRefreshTimer?.cancel();
     if (_activeTab == _MapTab.nearby || _activeTab == _MapTab.all) {
@@ -371,6 +386,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   void dispose() {
     _suggestionTimer?.cancel();
     _nearbyRefreshTimer?.cancel();
+    _previewHideTimer?.cancel();
     _mapAnimController?.dispose();
     _searchController.dispose();
     _tabController.dispose();
@@ -437,6 +453,171 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   void _deselectOnMapTap() {
     _deselectBrewery();
     _deselectHoreca();
+    _hideMarkerPreview();
+  }
+
+  // ============================================================
+  // MARKER-PREVIEW (brouwerijen en horeca)
+  // ============================================================
+
+  void _showMarkerPreview(Object item) {
+    _previewHideTimer?.cancel();
+    if (identical(_previewItem, item)) return;
+    setState(() => _previewItem = item);
+  }
+
+  void _hideMarkerPreview() {
+    _previewHideTimer?.cancel();
+    if (_previewItem == null) return;
+    setState(() => _previewItem = null);
+  }
+
+  // Korte vertraging bij het verlaten van marker of preview, zodat de muis
+  // van de marker naar de preview kan zonder dat die verdwijnt.
+  void _scheduleMarkerPreviewHide() {
+    _previewHideTimer?.cancel();
+    _previewHideTimer = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) _hideMarkerPreview();
+    });
+  }
+
+  bool get _lastMarkerTapWasMouse => _lastMarkerPointerKind == PointerDeviceKind.mouse;
+
+  void _onBreweryMarkerTap(int index, Brewery brewery) {
+    // Muis (of tweede tik op dezelfde marker): direct het detailvenster, zoals
+    // voorheen. Eerste tik op een touchscherm: alleen selecteren + preview.
+    if (_lastMarkerTapWasMouse || identical(_previewItem, brewery)) {
+      _hideMarkerPreview();
+      _selectBrewery(index, zoomIn: index == _selectedIndex);
+      _openBreweryDetail(brewery);
+      return;
+    }
+    _selectBrewery(index);
+    _showMarkerPreview(brewery);
+  }
+
+  void _onHorecaMarkerTap(int index, HorecaVenue venue) {
+    if (_lastMarkerTapWasMouse || identical(_previewItem, venue)) {
+      _hideMarkerPreview();
+      _selectHoreca(index, zoomIn: index == _selectedHorecaIndex);
+      _openHorecaDetail(venue);
+      return;
+    }
+    _selectHoreca(index);
+    _showMarkerPreview(venue);
+  }
+
+  void _openPreviewDetail(Object item) {
+    _hideMarkerPreview();
+    if (item is Brewery) {
+      final index = _results.indexWhere((r) => identical(r.brewery, item));
+      if (index >= 0) _selectBrewery(index, zoomIn: true);
+      _openBreweryDetail(item);
+    } else if (item is HorecaVenue) {
+      final index = _horecaResults.indexWhere((r) => identical(r.venue, item));
+      if (index >= 0) _selectHoreca(index, zoomIn: true);
+      _openHorecaDetail(item);
+    }
+  }
+
+  /// Omhulsel voor een brouwerij-/horecamarker: onthoudt de soort aanwijzer
+  /// (vóór de onTap van de GestureDetector) en toont de preview bij hover.
+  Widget _previewableMarker({required Object item, required Widget child}) {
+    return Listener(
+      onPointerDown: (event) => _lastMarkerPointerKind = event.kind,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (event) {
+          if (event.kind != PointerDeviceKind.mouse) return;
+          _lastMarkerPointerKind = PointerDeviceKind.mouse;
+          _showMarkerPreview(item);
+        },
+        onExit: (event) {
+          if (event.kind == PointerDeviceKind.mouse) _scheduleMarkerPreviewHide();
+        },
+        child: child,
+      ),
+    );
+  }
+
+  // De preview als extra marker boven het punt, zodat hij met de kaart
+  // meebeweegt. Alleen zolang het item nog in de zichtbare resultaten staat
+  // (na zoeken, filteren of van tab wisselen verdwijnt een oude preview).
+  List<Marker> _previewMarkers() {
+    final item = _previewItem;
+    if (item == null) return const [];
+    final tab = _activeTab;
+
+    late final LatLng point;
+    late final String title;
+    late final String subtitle;
+    late final Widget image;
+    if (item is Brewery) {
+      if (tab != _MapTab.all && tab != _MapTab.breweries) return const [];
+      if (!_results.any((r) => identical(r.brewery, item))) return const [];
+      point = LatLng(item.latitude, item.longitude);
+      title = item.title;
+      subtitle = item.location;
+      image = item.imageUrl != null
+          ? Image.network(
+              item.imageUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Center(child: Text('\u{1F37A}', style: TextStyle(fontSize: 22))),
+            )
+          : item.logoUrl != null
+              ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
+              : const Center(child: Text('\u{1F37A}', style: TextStyle(fontSize: 22)));
+    } else if (item is HorecaVenue) {
+      if (tab != _MapTab.all && tab != _MapTab.horeca) return const [];
+      if (!_horecaResults.any((r) => identical(r.venue, item))) return const [];
+      point = LatLng(item.latitude, item.longitude);
+      title = item.title;
+      subtitle = item.location;
+      image = item.imageUrl != null
+          ? Image.network(
+              item.imageUrl!,
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 22))),
+            )
+          : item.logoUrl != null
+              ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
+              : const Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 22)));
+    } else {
+      return const [];
+    }
+
+    return [
+      Marker(
+        point: point,
+        width: MarkerPreviewCard.width,
+        height: MarkerPreviewCard.height + MarkerPreviewCard.gapAbovePoint,
+        alignment: Alignment.topCenter,
+        // Alleen de kaart zelf vangt muis/tik; de ruimte eronder (boven de pin)
+        // blijft doorlaatbaar, zodat de pin zelf aanklikbaar blijft.
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.click,
+            onEnter: (event) {
+              if (event.kind == PointerDeviceKind.mouse) _previewHideTimer?.cancel();
+            },
+            onExit: (event) {
+              if (event.kind == PointerDeviceKind.mouse) _scheduleMarkerPreviewHide();
+            },
+            child: MarkerPreviewCard(
+              title: title,
+              subtitle: subtitle,
+              image: image,
+              hint: _lastMarkerTapWasMouse ? 'Klik voor details' : 'Tik voor details',
+              titleStyle: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+              subtitleStyle: GoogleFonts.inter(color: const Color(0xFF9E8A7D), fontSize: 12),
+              hintStyle: GoogleFonts.inter(color: const Color(0xFFD4B28C), fontSize: 11, fontWeight: FontWeight.w600),
+              onTap: () => _openPreviewDetail(item),
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   // ============================================================
@@ -965,86 +1146,53 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 userAgentPackageName: 'com.example.bierkompas',
               ),
               MarkerLayer(markers: _buildMarkers()),
+              MarkerLayer(markers: _previewMarkers()),
             ],
           ),
 
           SafeArea(
+            top: false,
             child: Column(
               children: [
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF2C221C),
-                    borderRadius: BorderRadius.only(bottomLeft: Radius.circular(24), bottomRight: Radius.circular(24)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (widget.streak > 0)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 8),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFD4B28C).withOpacity(0.15),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(color: const Color(0xFFD4B28C).withOpacity(0.4)),
-                                ),
-                                child: Text(
-                                  '🔥 ${widget.streak}',
-                                  maxLines: 1,
-                                  softWrap: false,
-                                  style: GoogleFonts.inter(color: const Color(0xFFD4B28C), fontSize: 13, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            ),
-                          const Icon(Icons.sports_bar, color: Color(0xFFD4B28C), size: 30),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Kaart',
-                              style: GoogleFonts.playfairDisplay(color: const Color(0xFFEFE6DD), fontSize: 28, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          if (widget.onProfileTap != null)
-                            ProfileAvatarButton(onTap: widget.onProfileTap!, avatarUrl: widget.avatarUrl),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        _searchedLocation.isEmpty
-                            ? 'Ontdek de biercultuur bij jou in de buurt.'
-                            : 'Resultaten vanaf $_searchedLocation, dichtstbijzijnde eerst.',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.inter(color: const Color(0xFF9E8A7D), fontSize: 13, height: 1.4),
-                      ),
-                      const SizedBox(height: 8),
-                      TabBar(
-                        controller: _tabController,
-                        isScrollable: true,
-                        indicatorColor: const Color(0xFFD4B28C),
-                        labelColor: const Color(0xFFD4B28C),
-                        unselectedLabelColor: const Color(0xFF9E8A7D),
-                        labelStyle: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12),
-                        tabAlignment: TabAlignment.start,
-                        // Emoji i.p.v. Material-icons: die renderden in de
-                        // release-build voor Horeca/Bierliefhebbers leeg.
-                        tabs: const [
-                          Tab(icon: Text('\u{1F5FA}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Alles'),
-                          Tab(icon: Text('\u{1F37A}', style: TextStyle(fontSize: 18)), text: 'Brouwerijen'),
-                          Tab(icon: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Horeca'),
-                          Tab(icon: Text('\u{1F4C5}', style: TextStyle(fontSize: 18)), text: 'Activiteiten'),
-                          Tab(icon: Text('\u{1F37B}', style: TextStyle(fontSize: 18)), text: 'Bierliefhebbers'),
-                          Tab(icon: Text('\u{1F6CF}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Overnachten'),
-                        ],
-                      ),
+                BkTabHeader(
+                  onLogoTap: widget.onLogoTap,
+                  streak: widget.streak,
+                  avatarUrl: widget.avatarUrl,
+                  onProfileTap: widget.onProfileTap,
+                  icon: Icons.map_rounded,
+                  title: 'Kaart',
+                  subtitle: _searchedLocation.isEmpty
+                      ? 'Ontdek de biercultuur bij jou in de buurt.'
+                      : 'Resultaten vanaf $_searchedLocation, dichtstbijzijnde eerst.',
+                  // De kaart gebruikt de volle breedte; de kop dus ook.
+                  maxContentWidth: double.infinity,
+                  bottom: TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    // Emoji i.p.v. Material-icons: die renderden in de
+                    // release-build voor Horeca/Bierliefhebbers leeg.
+                    tabs: const [
+                      Tab(icon: Text('\u{1F5FA}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Alles'),
+                      Tab(icon: Text('\u{1F37A}', style: TextStyle(fontSize: 18)), text: 'Brouwerijen'),
+                      Tab(icon: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Horeca'),
+                      Tab(icon: Text('\u{1F4C5}', style: TextStyle(fontSize: 18)), text: 'Activiteiten'),
+                      Tab(icon: Text('\u{1F37B}', style: TextStyle(fontSize: 18)), text: 'Bierliefhebbers'),
+                      Tab(icon: Text('\u{1F6CF}\u{FE0F}', style: TextStyle(fontSize: 18)), text: 'Overnachten'),
                     ],
                   ),
                 ),
 
+                // Op een breed scherm staan zoekbalk, filters en lijst in een
+                // kolom links; de rest van de kaart blijft vrij.
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Align(
+                      alignment: Alignment.topLeft,
+                      child: SizedBox(
+                        width: constraints.maxWidth >= 900 ? 560 : constraints.maxWidth,
+                        child: Column(
+                          children: [
                 if ((_activeTab == _MapTab.events || _activeTab == _MapTab.all) && _events.isNotEmpty) _buildEventTypeFilters(),
 
                 if (_activeTab != _MapTab.nearby)
@@ -1090,6 +1238,12 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                 const Padding(
                   padding: EdgeInsets.only(bottom: 8, top: 4),
                   child: Text('© OpenStreetMap contributors', style: TextStyle(color: Color(0xFF9E8A7D), fontSize: 10)),
+                ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1239,11 +1393,10 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               point: LatLng(entry.value.brewery.latitude, entry.value.brewery.longitude),
               width: entry.key == _selectedIndex ? 46 : 36,
               height: entry.key == _selectedIndex ? 46 : 36,
-              child: GestureDetector(
-                onTap: () {
-                  _selectBrewery(entry.key, zoomIn: entry.key == _selectedIndex);
-                  _openBreweryDetail(entry.value.brewery);
-                },
+              child: _previewableMarker(
+                item: entry.value.brewery,
+                child: GestureDetector(
+                onTap: () => _onBreweryMarkerTap(entry.key, entry.value.brewery),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeOut,
@@ -1258,6 +1411,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   child: Icon(Icons.sports_bar, color: const Color(0xFF2C221C), size: entry.key == _selectedIndex ? 20 : 16),
                 ),
               ),
+              ),
             ),
         ];
   }
@@ -1269,11 +1423,10 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               point: LatLng(entry.value.venue.latitude, entry.value.venue.longitude),
               width: entry.key == _selectedHorecaIndex ? 46 : 36,
               height: entry.key == _selectedHorecaIndex ? 46 : 36,
-              child: GestureDetector(
-                onTap: () {
-                  _selectHoreca(entry.key, zoomIn: entry.key == _selectedHorecaIndex);
-                  _openHorecaDetail(entry.value.venue);
-                },
+              child: _previewableMarker(
+                item: entry.value.venue,
+                child: GestureDetector(
+                onTap: () => _onHorecaMarkerTap(entry.key, entry.value.venue),
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 250),
                   curve: Curves.easeOut,
@@ -1287,6 +1440,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
                   ),
                   child: Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: entry.key == _selectedHorecaIndex ? 20 : 16))),
                 ),
+              ),
               ),
             ),
         ];

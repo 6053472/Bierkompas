@@ -1,0 +1,97 @@
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Korte geluidjes bij chat en proosten.
+///
+/// De bestanden komen van de klant en staan in assets/sounds/ (zie
+/// assets/sounds/LEESMIJ.txt). Ontbreekt een bestand, dan klinkt er niets en
+/// werkt de app gewoon door. Gebruikers zetten geluid aan/uit in
+/// Instellingen ([enabled]).
+enum SoundEffect {
+  chatSend('sounds/chat_send.mp3'),
+  chatReceive('sounds/chat_receive.mp3'),
+  cheer('sounds/cheer.mp3');
+
+  const SoundEffect(this.asset);
+
+  /// Pad binnen assets/ (audioplayers zet er zelf "assets/" voor).
+  final String asset;
+}
+
+class SoundEffects {
+  SoundEffects._();
+
+  static final instance = SoundEffects._();
+
+  static const _prefsKey = 'sound_effects_enabled';
+
+  final Map<SoundEffect, AudioPlayer> _players = {};
+  final Set<String> _recentEvents = <String>{};
+  final List<String> _recentOrder = <String>[];
+  Set<String>? _availableAssets;
+  bool _enabled = true;
+  bool _loaded = false;
+
+  bool get enabled => _enabled;
+
+  /// Leest de instelling en welke geluidsbestanden er zijn. Veilig om vaker
+  /// aan te roepen.
+  Future<void> init() async {
+    if (_loaded) return;
+    _loaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _enabled = prefs.getBool(_prefsKey) ?? true;
+    } catch (_) {}
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _availableAssets = manifest.listAssets().toSet();
+    } catch (_) {
+      _availableAssets = <String>{};
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    _enabled = value;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(_prefsKey, value);
+    } catch (_) {}
+    if (!value) {
+      for (final player in _players.values) {
+        await player.stop();
+      }
+    }
+  }
+
+  /// Is het bestand voor [effect] aanwezig in de app?
+  bool isAvailable(SoundEffect effect) => _availableAssets?.contains('assets/${effect.asset}') ?? false;
+
+  /// Speelt [effect] af. Met [eventKey] (bijv. het id van een bericht) klinkt
+  /// hetzelfde voorval nooit twee keer. Fouten (bijv. een browser die geluid
+  /// blokkeert tot de gebruiker ergens op heeft geklikt) worden genegeerd: een
+  /// geluidje mag de app nooit hinderen.
+  Future<void> play(SoundEffect effect, {String? eventKey}) async {
+    await init();
+    if (!_enabled || !isAvailable(effect)) return;
+    if (eventKey != null) {
+      final key = '${effect.name}:$eventKey';
+      if (!_recentEvents.add(key)) return;
+      _recentOrder.add(key);
+      if (_recentOrder.length > 200) _recentEvents.remove(_recentOrder.removeAt(0));
+    }
+    try {
+      final player = _players.putIfAbsent(effect, () {
+        final p = AudioPlayer(playerId: 'sfx_${effect.name}');
+        p.setReleaseMode(ReleaseMode.stop);
+        return p;
+      });
+      await player.stop();
+      await player.play(AssetSource(effect.asset), volume: 0.8);
+    } catch (e) {
+      debugPrint('Geluid ${effect.name} niet afgespeeld: $e');
+    }
+  }
+}

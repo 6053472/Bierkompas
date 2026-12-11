@@ -4,9 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'auth_service.dart';
 import 'check_email_page.dart';
 import 'consent_page.dart';
-
-const String _logoImage =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBM580LJgGSlvZ-vRLbR8gR8YgCyscQpi9v23krIsU1Guv5lOfaBskJ9JU0mAQfjQ1lLx2JpEin-c8CRLQUKrrp2h9_rlhwvsXtUzKB82_sN9jqFo8KaIZ4p0n6lW7t7-a9ZBD17gqjKLyg7VthIMxzX5MEI8ErfqOXJhOV6IVqqi21Eo84uNNaBkkMfh3dS6SoiH87ofeiFMlfb7V-RoAaWbx94fXBu2zBenGe_GMOUk2P_--GMBAnIrE35R6aGf-bZA';
+import '../../shared/bierkompas_logo.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -200,40 +198,8 @@ class _RegisterPageState extends State<RegisterPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Groter en netter BierKompas-logo
-                  Container(
-                    width: 120,
-                    height: 120,
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: card,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: gold.withOpacity(0.5),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: gold.withOpacity(0.15),
-                          blurRadius: 24,
-                          spreadRadius: 3,
-                        ),
-                      ],
-                    ),
-                    child: ClipOval(
-                      child: Image.network(
-                        _logoImage,
-                        fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          return const Icon(
-                            Icons.sports_bar,
-                            color: gold,
-                            size: 50,
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+                  // Zelfde (lokaal opgeslagen) logo als op het inlogscherm.
+                  const BierKompasLogo(height: 76),
                   const SizedBox(height: 20),
                   Text(
                     'Account aanmaken',

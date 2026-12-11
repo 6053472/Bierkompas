@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../favorites/beers.dart';
 import '../../shared/image_utils.dart';
+import '../../shared/sound_effects.dart';
 import 'chat_service.dart';
 import 'friend_qr.dart';
 import 'friend_phone_service.dart';
@@ -87,6 +88,9 @@ class _ChatPageState extends State<ChatPage> {
             final message = ChatMessage.fromRow(row);
             if (!mounted) return;
             setState(() => _messages = [...?_messages, message]);
+            // Alleen zolang deze chat open is (het kanaal wordt bij sluiten
+            // opgeruimd); het bericht-id voorkomt een dubbel geluid.
+            SoundEffects.instance.play(SoundEffect.chatReceive, eventKey: '${row['id']}');
             _chatService.markRead(widget.friend.id);
             _scrollToBottom();
           },
@@ -119,6 +123,7 @@ class _ChatPageState extends State<ChatPage> {
         type: type,
         metadata: metadata,
       );
+      SoundEffects.instance.play(SoundEffect.chatSend);
       _textController.clear();
       await _loadMessages();
     } on ChatException catch (e) {
@@ -300,6 +305,7 @@ class _ChatPageState extends State<ChatPage> {
         type: MessageType.image,
         metadata: {'image_url': url},
       );
+      SoundEffects.instance.play(SoundEffect.chatSend);
       await _loadMessages();
     } on ChatException catch (e) {
       if (!mounted) return;

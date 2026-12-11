@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../shared/sound_effects.dart';
+
 class Cheer {
   final int id;
   final String senderId;
@@ -39,6 +41,8 @@ class CheersService {
         'p_receiver_id': receiverId,
         if (replyToId != null) 'p_reply_to_id': replyToId,
       });
+      // Pas na een geslaagde proost (alle plekken in de app gebruiken deze methode).
+      SoundEffects.instance.play(SoundEffect.cheer);
     } on PostgrestException catch (e) {
       throw CheersException(e.message);
     }

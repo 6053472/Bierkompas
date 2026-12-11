@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'beer_photo_log_page.dart';
 import 'beer_scan_page.dart';
 import 'beer_scan_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -85,11 +86,11 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
           color: _primary,
           onRefresh: _load,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+            padding: BkLayout.pagePadding(context, top: 24, bottom: 32, minPadding: 20),
             children: [
               Text(
                 'Scan de barcode van een biertje, of maak zelf een foto als je geen barcode bij de hand hebt. Alles wat je logt vind je hieronder terug.',
-                style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+                style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 20),
               SizedBox(
@@ -97,7 +98,7 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
                 child: ElevatedButton.icon(
                   onPressed: _openScanner,
                   icon: const Icon(Icons.qr_code_scanner),
-                  label: Text('Scan een bier', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                  label: Text('Scan een bier', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primary,
                     foregroundColor: _onPrimary,
@@ -112,7 +113,7 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
                 child: OutlinedButton.icon(
                   onPressed: _openPhotoLog,
                   icon: const Icon(Icons.add_a_photo_outlined, color: _primary),
-                  label: Text('Foto van je bier', style: GoogleFonts.openSans(color: _primary, fontWeight: FontWeight.bold)),
+                  label: Text('Foto van je bier', style: GoogleFonts.inter(color: _primary, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: const BorderSide(color: _primary),
                     padding: const EdgeInsets.symmetric(vertical: 16),
@@ -129,7 +130,7 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(color: _primary, borderRadius: BorderRadius.circular(999)),
-                      child: Text('${_scanned.length}', style: GoogleFonts.openSans(color: _onPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
+                      child: Text('${_scanned.length}', style: GoogleFonts.inter(color: _onPrimary, fontSize: 12, fontWeight: FontWeight.bold)),
                     ),
                 ],
               ),
@@ -161,10 +162,10 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
       decoration: BoxDecoration(color: _cardColor, borderRadius: BorderRadius.circular(14), border: Border.all(color: _outline)),
       child: Column(
         children: [
-          Text(text, textAlign: TextAlign.center, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.5)),
+          Text(text, textAlign: TextAlign.center, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.5)),
           if (retry) ...[
             const SizedBox(height: 8),
-            TextButton(onPressed: _load, child: Text('Opnieuw proberen', style: GoogleFonts.openSans(color: _primary, fontWeight: FontWeight.bold))),
+            TextButton(onPressed: _load, child: Text('Opnieuw proberen', style: GoogleFonts.inter(color: _primary, fontWeight: FontWeight.bold))),
           ],
         ],
       ),
@@ -205,7 +206,7 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
         title: Text(beer.name, style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 17, fontWeight: FontWeight.w600)),
         subtitle: Text(
           '${beer.style} • ${beer.abv}\nGescand op ${_formatDate(item.scannedAt)}',
-          style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, height: 1.4),
+          style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, height: 1.4),
         ),
         children: [
           _infoBlock('Wat is het', beer.description),
@@ -216,7 +217,7 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
               children: [
                 const Icon(Icons.factory_outlined, color: _primary, size: 18),
                 const SizedBox(width: 8),
-                Expanded(child: Text(beer.brewery!, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13))),
+                Expanded(child: Text(beer.brewery!, style: GoogleFonts.inter(color: _onSurface, fontSize: 13))),
               ],
             ),
         ],
@@ -230,9 +231,9 @@ class _ScannedBeersPageState extends State<ScannedBeersPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label.toUpperCase(), style: GoogleFonts.openSans(color: _primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.6)),
+          Text(label.toUpperCase(), style: GoogleFonts.inter(color: _primary, fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 1.6)),
           const SizedBox(height: 4),
-          Text(text, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13, height: 1.5)),
+          Text(text, style: GoogleFonts.inter(color: _onSurface, fontSize: 13, height: 1.5)),
         ],
       ),
     );

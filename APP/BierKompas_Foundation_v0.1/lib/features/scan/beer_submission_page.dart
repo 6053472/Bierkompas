@@ -9,6 +9,7 @@ import '../../shared/image_utils.dart';
 import '../favorites/beers.dart';
 import 'beer_scan_service.dart';
 import 'beer_submission_service.dart';
+import '../../core/theme/app_theme.dart';
 
 // Zelfde kleurenpalet als de scanner en "Brouwerij toevoegen".
 const _background = Color(0xFF1E1712);
@@ -159,7 +160,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
             Text(
               'Bedankt! Een beheerder bekijkt je aanmelding. Zodra het bier is goedgekeurd, staat het in Bierkompas en krijg je een bericht.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -172,7 +173,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Klaar', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                child: Text('Klaar', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -185,11 +186,11 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: BkLayout.pagePadding(context, top: 20, bottom: 20, minPadding: 20),
         children: [
           Text(
             'Staat je bier nog niet in Bierkompas? Meld het aan. Na goedkeuring door een beheerder kan iedereen het vinden en loggen.',
-            style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
+            style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
           ),
           if (widget.barcode != null) ...[
             const SizedBox(height: 12),
@@ -197,7 +198,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
               children: [
                 const Icon(Icons.qr_code, color: _onSurfaceVariant, size: 16),
                 const SizedBox(width: 6),
-                Text('Barcode: ${widget.barcode}', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+                Text('Barcode: ${widget.barcode}', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
               ],
             ),
           ],
@@ -229,7 +230,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-              child: Text(_error!, style: GoogleFonts.openSans(color: Colors.redAccent, fontSize: 13)),
+              child: Text(_error!, style: GoogleFonts.inter(color: Colors.redAccent, fontSize: 13)),
             ),
           ],
           const SizedBox(height: 24),
@@ -245,7 +246,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
               ),
               child: _submitting
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: _onPrimary))
-                  : Text('Aanmelden ter goedkeuring', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                  : Text('Aanmelden ter goedkeuring', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -267,7 +268,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Bedoel je een van deze? Ze staan al in Bierkompas.',
-              style: GoogleFonts.openSans(color: _primary, fontSize: 12, fontWeight: FontWeight.w600)),
+              style: GoogleFonts.inter(color: _primary, fontSize: 12, fontWeight: FontWeight.w600)),
           const SizedBox(height: 6),
           for (final beer in _similar)
             InkWell(
@@ -283,10 +284,10 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
                         '${beer.name}${beer.brewery != null ? ' · ${beer.brewery}' : ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.openSans(color: _onSurface, fontSize: 13),
+                        style: GoogleFonts.inter(color: _onSurface, fontSize: 13),
                       ),
                     ),
-                    Text('Kiezen', style: GoogleFonts.openSans(color: _primary, fontSize: 12, fontWeight: FontWeight.bold)),
+                    Text('Kiezen', style: GoogleFonts.inter(color: _primary, fontSize: 12, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
@@ -314,7 +315,7 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
                 children: [
                   const Icon(Icons.add_a_photo_outlined, color: _onSurfaceVariant, size: 32),
                   const SizedBox(height: 8),
-                  Text('Foto van het etiket (optioneel)', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+                  Text('Foto van het etiket (optioneel)', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
                 ],
               )
             : null,
@@ -333,17 +334,17 @@ class _BeerSubmissionPageState extends State<BeerSubmissionPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(label, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
           maxLines: maxLines,
           onChanged: onChanged,
           validator: required ? (value) => (value == null || value.trim().isEmpty) ? 'Verplicht veld' : null : null,
-          style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
+          style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant.withOpacity(0.6), fontSize: 14),
+            hintStyle: GoogleFonts.inter(color: _onSurfaceVariant.withOpacity(0.6), fontSize: 14),
             filled: true,
             fillColor: _fieldColor,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

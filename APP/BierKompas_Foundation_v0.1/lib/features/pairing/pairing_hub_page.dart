@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/website_url.dart';
 import 'pairing_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -81,18 +82,18 @@ class _PairingHubPageState extends State<PairingHubPage> {
             if (snapshot.hasError) {
               return Center(
                 child: Text('Kon pairings niet laden: ${snapshot.error}',
-                    style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+                    style: GoogleFonts.inter(color: _onSurfaceVariant)),
               );
             }
             final all = snapshot.data ?? const [];
             final results = _filtered(all);
             return ListView(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: BkLayout.pagePadding(context, top: 20, bottom: 32, minPadding: 20),
               children: [
                 Text(
                   'Ontdek de perfecte harmonie tussen authentieke ambachtelijke bieren en rijke, smaakvolle gerechten.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+                  style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
                 ),
                 const SizedBox(height: 24),
                 Row(
@@ -130,13 +131,13 @@ class _PairingHubPageState extends State<PairingHubPage> {
                     child: TextField(
                       controller: _searchController,
                       onChanged: (v) => setState(() => _query = v),
-                      style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                      style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                       cursorColor: _primary,
                       decoration: InputDecoration(
                         hintText: _mode == _SearchMode.gerecht
                             ? 'Typ een gerecht, bijv. "kaas" of "steak"...'
                             : 'Typ een bier of brouwerij...',
-                        hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                        hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                         border: InputBorder.none,
                         icon: const Icon(Icons.search, color: _onSurfaceVariant),
                       ),
@@ -149,7 +150,7 @@ class _PairingHubPageState extends State<PairingHubPage> {
                       child: Text(
                         'Begin met typen om combinaties te zien (${all.length} beschikbaar).',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13),
+                        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13),
                       ),
                     )
                   else if (results.isEmpty)
@@ -158,7 +159,7 @@ class _PairingHubPageState extends State<PairingHubPage> {
                       child: Text(
                         'Geen combinaties gevonden voor "$_query".',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13),
+                        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13),
                       ),
                     )
                   else
@@ -173,7 +174,7 @@ class _PairingHubPageState extends State<PairingHubPage> {
                   Text(
                     'Er zijn nog geen bier-spijscombinaties toegevoegd.',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.openSans(color: _onSurfaceVariant),
+                    style: GoogleFonts.inter(color: _onSurfaceVariant),
                   ),
                 ],
               ],
@@ -222,7 +223,7 @@ class _ActionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(subtitle,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 11)),
+                style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 11)),
           ],
         ),
       ),
@@ -276,7 +277,7 @@ class _PairingCard extends StatelessWidget {
           Text(pairing.biernaam,
               style: GoogleFonts.playfairDisplay(color: _primary, fontSize: 17, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(pairing.brouwerij, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+          Text(pairing.brouwerij, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
           const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +285,7 @@ class _PairingCard extends StatelessWidget {
               const Icon(Icons.restaurant, color: _primary, size: 16),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(pairing.aanbevolenGerecht, style: GoogleFonts.openSans(color: _onSurface, fontSize: 14)),
+                child: Text(pairing.aanbevolenGerecht, style: GoogleFonts.inter(color: _onSurface, fontSize: 14)),
               ),
             ],
           ),
@@ -306,7 +307,7 @@ class _PairingCard extends StatelessWidget {
               child: TextButton.icon(
                 onPressed: () => _openWebsite(context),
                 icon: const Icon(Icons.open_in_new, color: _primary, size: 16),
-                label: Text('Website brouwerij', style: GoogleFonts.openSans(color: _primary, fontSize: 12)),
+                label: Text('Website brouwerij', style: GoogleFonts.inter(color: _primary, fontSize: 12)),
               ),
             ),
           ],
@@ -322,6 +323,6 @@ class _PairingCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _outlineVariant),
         ),
-        child: Text(label, style: GoogleFonts.openSans(color: _onSurface, fontSize: 11)),
+        child: Text(label, style: GoogleFonts.inter(color: _onSurface, fontSize: 11)),
       );
 }

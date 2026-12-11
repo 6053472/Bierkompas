@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _primary = Color(0xFFD4B28C);
@@ -89,19 +90,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        foregroundColor: _text,
-        elevation: 0,
-        title: Text(
-          'Nieuws',
-          style: GoogleFonts.playfairDisplay(
-            color: _text,
-            fontSize: 24,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      appBar: AppBar(title: const Text('Nieuws')),
       body: RefreshIndicator(
         color: _primary,
         backgroundColor: _card,
@@ -129,7 +118,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
           Text(
             'Nieuws kon niet worden geladen.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _text,
               fontSize: 16,
             ),
@@ -138,7 +127,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
           Text(
             _error!,
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _secondary,
               fontSize: 13,
             ),
@@ -187,7 +176,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
           Text(
             'Nieuwe bierberichten verschijnen hier zodra ze gepubliceerd zijn.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _secondary,
               fontSize: 14,
             ),
@@ -201,16 +190,11 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
-        20,
-        10,
-        20,
-        30,
-      ),
+      padding: BkLayout.pagePadding(context, top: 10, bottom: 30, minPadding: 20),
       children: [
         Text(
           'NIEUWS VAN DE DAG',
-          style: GoogleFonts.openSans(
+          style: GoogleFonts.inter(
             color: _primary,
             fontSize: 13,
             fontWeight: FontWeight.w700,
@@ -223,7 +207,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
           const SizedBox(height: 32),
           Text(
             'MEER NIEUWS',
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _primary,
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -285,7 +269,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                     _formatDate(
                       article['gepubliceerd_op'],
                     ),
-                    style: GoogleFonts.openSans(
+                    style: GoogleFonts.inter(
                       color: _primary,
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
@@ -309,7 +293,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                         '',
                     maxLines: 4,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.openSans(
+                    style: GoogleFonts.inter(
                       color: _secondary,
                       fontSize: 14,
                       height: 1.5,
@@ -320,7 +304,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                     children: [
                       Text(
                         'Lees het volledige artikel',
-                        style: GoogleFonts.openSans(
+                        style: GoogleFonts.inter(
                           color: _primary,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
@@ -398,7 +382,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                       _formatDate(
                         article['gepubliceerd_op'],
                       ),
-                      style: GoogleFonts.openSans(
+                      style: GoogleFonts.inter(
                         color: _primary,
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
@@ -423,7 +407,7 @@ class _NewsArticlePageState extends State<NewsArticlePage> {
                           '',
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.openSans(
+                      style: GoogleFonts.inter(
                         color: _secondary,
                         fontSize: 12,
                         height: 1.4,
@@ -486,26 +470,9 @@ class NewsDetailPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: _background,
-      appBar: AppBar(
-        backgroundColor: _background,
-        foregroundColor: _text,
-        elevation: 0,
-        title: Text(
-          'Nieuws',
-          style: GoogleFonts.playfairDisplay(
-            color: _text,
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
+      appBar: AppBar(title: const Text('Nieuws')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          20,
-          0,
-          20,
-          30,
-        ),
+        padding: BkLayout.pagePadding(context, top: 0, bottom: 30, minPadding: 20),
         child: Column(
           crossAxisAlignment:
               CrossAxisAlignment.start,
@@ -532,7 +499,7 @@ class NewsDetailPage extends StatelessWidget {
 
             Text(
               'BIERNIEUWS',
-              style: GoogleFonts.openSans(
+              style: GoogleFonts.inter(
                 color: _primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
@@ -558,7 +525,7 @@ class NewsDetailPage extends StatelessWidget {
               _formatDate(
                 article['gepubliceerd_op'],
               ),
-              style: GoogleFonts.openSans(
+              style: GoogleFonts.inter(
                 color: _secondary,
                 fontSize: 12,
               ),
@@ -568,7 +535,7 @@ class NewsDetailPage extends StatelessWidget {
 
             Text(
               article['samenvatting']?.toString() ?? '',
-              style: GoogleFonts.openSans(
+              style: GoogleFonts.inter(
                 color: _text,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
@@ -580,7 +547,7 @@ class NewsDetailPage extends StatelessWidget {
 
             Text(
               article['inhoud']?.toString() ?? '',
-              style: GoogleFonts.openSans(
+              style: GoogleFonts.inter(
                 color: _secondary,
                 fontSize: 15,
                 height: 1.7,
@@ -592,7 +559,7 @@ class NewsDetailPage extends StatelessWidget {
               const SizedBox(height: 24),
               Text(
                 'Bron: ${article['bron_naam'] ?? 'externe bron'}',
-                style: GoogleFonts.openSans(
+                style: GoogleFonts.inter(
                   color: _secondary,
                   fontSize: 12,
                 ),
@@ -606,7 +573,7 @@ class NewsDetailPage extends StatelessWidget {
                 icon: const Icon(Icons.open_in_new, color: _primary, size: 18),
                 label: Text(
                   'Lees het volledige artikel',
-                  style: GoogleFonts.openSans(
+                  style: GoogleFonts.inter(
                     color: _primary,
                     fontWeight: FontWeight.w600,
                   ),

@@ -12,7 +12,9 @@ import '../map/horeca_submission_service.dart';
 import '../scan/beer_scan_page.dart';
 import 'beers.dart';
 import 'favorites_service.dart';
-import '../../shared/profile_avatar_button.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/ui/bk_states.dart';
+import '../../shared/ui/bk_tab_header.dart';
 
 // Zelfde kleurenpalet als de rest van de app (Profiel, Kaart, Agenda, Ontdek, ...).
 const _background = Color(0xFF1E1712);
@@ -27,10 +29,13 @@ const _outlineVariant = Color(0xFF3E312A);
 /// Een like op een post over een bier of brouwerij komt bij dat bier of die brouwerij;
 /// alle andere posts staan onder "Gelikete posts".
 class FavoritesPage extends StatefulWidget {
-  const FavoritesPage({super.key, this.avatarUrl, this.onProfileTap, this.streak = 0});
+  const FavoritesPage({super.key, this.avatarUrl, this.onProfileTap, this.onLogoTap, this.streak = 0});
 
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
+
+  /// Tik op het BierKompas-logo: terug naar Home.
+  final VoidCallback? onLogoTap;
   final int streak;
 
   @override
@@ -156,16 +161,32 @@ class _FavoritesPageState extends State<FavoritesPage> {
     return Scaffold(
       backgroundColor: _background,
       body: SafeArea(
+        top: false,
         bottom: false,
         child: Column(
           children: [
-            _buildHeader(),
+            BkTabHeader(
+              onLogoTap: widget.onLogoTap,
+              streak: widget.streak,
+              avatarUrl: widget.avatarUrl,
+              onProfileTap: widget.onProfileTap,
+              icon: Icons.favorite_rounded,
+              title: 'Mijn Favorieten',
+              subtitle: 'Alles wat je hebt geliked, op één plek.',
+              actions: [
+                BkHeaderAction(
+                  icon: Icons.qr_code_scanner,
+                  tooltip: 'Bier scannen',
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BeerScanPage())),
+                ),
+              ],
+            ),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final padding = constraints.maxWidth >= 768 ? 40.0 : 20.0;
+                  final padding = BkLayout.horizontalPadding(constraints.maxWidth, minPadding: BkSpace.xl);
                   return ListView(
-                    padding: EdgeInsets.fromLTRB(padding, 24, padding, 24),
+                    padding: EdgeInsets.fromLTRB(padding, BkSpace.xxl, padding, BkSpace.xxl),
                     children: [_buildFavorites()],
                   );
                 },
@@ -173,66 +194,6 @@ class _FavoritesPageState extends State<FavoritesPage> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildHeader() {
-    return Container(
-      decoration: BoxDecoration(
-        color: _cardColor,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(24),
-          bottomRight: Radius.circular(24),
-        ),
-      ),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-      child: Row(
-        children: [
-          if (widget.streak > 0)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _primary.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _primary.withOpacity(0.4)),
-                ),
-                child: Text(
-                  '🔥 ${widget.streak}',
-                  maxLines: 1,
-                  softWrap: false,
-                  style: GoogleFonts.openSans(color: _primary, fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-              ),
-            ),
-          const Icon(Icons.favorite, color: _primary, size: 28),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mijn Favorieten',
-                  style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 26, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Alles wat je hebt geliked, op één plek.',
-                  style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-          IconButton(
-            tooltip: 'Bier scannen',
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const BeerScanPage())),
-            icon: const Icon(Icons.qr_code_scanner, color: _primary),
-          ),
-          if (widget.onProfileTap != null)
-            ProfileAvatarButton(onTap: widget.onProfileTap!, avatarUrl: widget.avatarUrl, size: 36),
-        ],
       ),
     );
   }
@@ -246,25 +207,12 @@ class _FavoritesPageState extends State<FavoritesPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_loading)
-          const Center(child: CircularProgressIndicator(color: _primary))
+          const BkLoading(message: 'Favorieten laden...')
         else if (_error != null)
-          Column(
-            children: [
-              Text(
-                'Kon favorieten niet laden: $_error',
-                textAlign: TextAlign.center,
-                style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: _retry,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: _primary,
-                  side: const BorderSide(color: _primary),
-                ),
-                child: const Text('Opnieuw proberen'),
-              ),
-            ],
+          BkMessage.error(
+            title: 'Kon favorieten niet laden',
+            message: '$_error',
+            onAction: _retry,
           )
         else ...[
           _favoriteContainer(
@@ -354,14 +302,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
                 ),
                 child: Text(
                   '$count',
-                  style: GoogleFonts.openSans(color: _onPrimary, fontSize: 12, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.inter(color: _onPrimary, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
           if (children.isEmpty)
-            Text(emptyText, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5))
+            Text(emptyText, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5))
           else
             for (var i = 0; i < children.length; i++) ...[
               if (i > 0) const SizedBox(height: 12),
@@ -462,7 +410,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         if (venue.website != null && venue.website!.isNotEmpty)
           BreweryFactText(
             fact: 'Website: ${venue.website}',
-            style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+            style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
             linkColor: _primary,
           ),
       ],
@@ -503,14 +451,14 @@ class _FavoritesPageState extends State<FavoritesPage> {
           title,
           style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 18, fontWeight: FontWeight.w600),
         ),
-        subtitle: Text(subtitle, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+        subtitle: Text(subtitle, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
         children: [
           ...details,
           TextButton.icon(
             onPressed: onRemove,
             style: TextButton.styleFrom(foregroundColor: _primary, padding: EdgeInsets.zero),
             icon: const Icon(Icons.favorite, size: 18),
-            label: Text('Verwijder uit favorieten', style: GoogleFonts.openSans(fontSize: 14)),
+            label: Text('Verwijder uit favorieten', style: GoogleFonts.inter(fontSize: 14)),
           ),
         ],
       ),
@@ -522,7 +470,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         label.toUpperCase(),
-        style: GoogleFonts.openSans(
+        style: GoogleFonts.inter(
           color: _primary,
           fontSize: 12,
           fontWeight: FontWeight.w600,
@@ -539,7 +487,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _infoLabel(label),
-          Text(text, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5)),
+          Text(text, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5)),
         ],
       ),
     );
@@ -552,7 +500,7 @@ class _FavoritesPageState extends State<FavoritesPage> {
         children: [
           Icon(icon, color: _primary, size: 16),
           const SizedBox(width: 8),
-          Expanded(child: Text(text, style: GoogleFonts.openSans(color: _onSurface, fontSize: 14))),
+          Expanded(child: Text(text, style: GoogleFonts.inter(color: _onSurface, fontSize: 14))),
         ],
       ),
     );
@@ -564,10 +512,10 @@ class _FavoritesPageState extends State<FavoritesPage> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('•', style: GoogleFonts.openSans(color: _primary, fontSize: 14, height: 1.5)),
+          Text('•', style: GoogleFonts.inter(color: _primary, fontSize: 14, height: 1.5)),
           const SizedBox(width: 8),
           Expanded(
-            child: BreweryFactText(fact: text, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5), linkColor: _primary),
+            child: BreweryFactText(fact: text, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5), linkColor: _primary),
           ),
         ],
       ),

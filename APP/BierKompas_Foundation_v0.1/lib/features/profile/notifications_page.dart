@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'notifications_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -80,14 +81,14 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     children: [
                       Icon(Icons.notifications_none, color: _onSurfaceVariant.withOpacity(0.5), size: 48),
                       const SizedBox(height: 12),
-                      Text('Nog geen berichten.', style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+                      Text('Nog geen berichten.', style: GoogleFonts.inter(color: _onSurfaceVariant)),
                     ],
                   ),
                 ),
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: BkLayout.pagePadding(context, top: 16, bottom: 16, minPadding: 16),
               itemCount: notifications.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
@@ -118,10 +119,10 @@ class _NotificationsPageState extends State<NotificationsPage> {
                               Text(notification.title,
                                   style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 15, fontWeight: FontWeight.w600)),
                               const SizedBox(height: 4),
-                              Text(notification.body, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
+                              Text(notification.body, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
                               const SizedBox(height: 6),
                               Text(_formatDate(notification.createdAt),
-                                  style: GoogleFonts.openSans(color: _onSurfaceVariant.withOpacity(0.7), fontSize: 11)),
+                                  style: GoogleFonts.inter(color: _onSurfaceVariant.withOpacity(0.7), fontSize: 11)),
                             ],
                           ),
                         ),

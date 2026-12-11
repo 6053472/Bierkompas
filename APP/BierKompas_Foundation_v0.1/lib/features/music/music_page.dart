@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../shared/cover_image.dart';
 import 'music.dart';
+import 'music_player_page.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -15,8 +17,9 @@ const _outline = Color(0xFF3E312A);
 
 /// "Brouwers Beats": biernummers om te ontdekken (design:
 /// bierkompas paginas/biermuziek/brouwers_beats_de_ultieme_taplijst_nl).
-/// Geen Spotify-koppeling -- elk nummer linkt naar een zoekopdracht om het
-/// elders te beluisteren, zodat er geen Premium-account nodig is.
+/// Nummers met een eigen audiobestand én bevestigde afspeelrechten spelen in
+/// de app af (MusicPlayerPage); de overige nummers linken zoals voorheen naar
+/// een luisterlink elders (geen Spotify-koppeling, geen Premium nodig).
 class MusicPage extends StatefulWidget {
   const MusicPage({super.key});
 
@@ -40,6 +43,13 @@ class _MusicPageState extends State<MusicPage> {
   }
 
   Future<void> _play(Song song) async {
+    if (song.playsInApp) {
+      final playlist = songs.where((s) => s.playsInApp).toList();
+      await Navigator.of(context).push(MaterialPageRoute(
+        builder: (_) => MusicPlayerPage(playlist: playlist, initialIndex: playlist.indexOf(song)),
+      ));
+      return;
+    }
     final raw = song.listenUrl.trim();
     final uri = Uri.tryParse(raw.contains('://') ? raw : 'https://$raw');
     final opened = uri != null && await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -67,7 +77,7 @@ class _MusicPageState extends State<MusicPage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+          padding: BkLayout.pagePadding(context, top: 20, bottom: 32, minPadding: 20),
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -85,10 +95,10 @@ class _MusicPageState extends State<MusicPage> {
                     child: TextField(
                       controller: _searchController,
                       onChanged: (_) => setState(() {}),
-                      style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
+                      style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
                       decoration: InputDecoration(
                         hintText: 'Zoek naar nummers, artiesten...',
-                        hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
+                        hintStyle: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14),
                         border: InputBorder.none,
                         isDense: true,
                       ),
@@ -115,7 +125,7 @@ class _MusicPageState extends State<MusicPage> {
             if (rest.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text('Geen nummers gevonden.', textAlign: TextAlign.center, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14)),
+                child: Text('Geen nummers gevonden.', textAlign: TextAlign.center, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14)),
               )
             else
               for (final song in rest) ...[
@@ -158,10 +168,10 @@ class _MusicPageState extends State<MusicPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('FEATURED', style: GoogleFonts.openSans(color: _primary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2)),
+                        Text('FEATURED', style: GoogleFonts.inter(color: _primary, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 2)),
                         const SizedBox(height: 4),
                         Text(song.title, style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 24, fontWeight: FontWeight.bold)),
-                        Text(song.artist, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14)),
+                        Text(song.artist, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14)),
                       ],
                     ),
                   ),
@@ -169,7 +179,7 @@ class _MusicPageState extends State<MusicPage> {
                     width: 52,
                     height: 52,
                     decoration: const BoxDecoration(color: _primary, shape: BoxShape.circle),
-                    child: const Icon(Icons.play_arrow, color: _onPrimary, size: 30),
+                    child: Icon(song.playsInApp ? Icons.play_arrow : Icons.open_in_new, color: _onPrimary, size: song.playsInApp ? 30 : 24),
                   ),
                 ],
               ),
@@ -204,7 +214,9 @@ class _MusicPageState extends State<MusicPage> {
                 children: [
                   Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
-                  Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+                  Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
+                  if (!song.playsInApp)
+                    Text('Beluisteren via externe link', maxLines: 1, style: GoogleFonts.inter(color: _onSurfaceVariant.withValues(alpha: 0.7), fontSize: 10)),
                 ],
               ),
             ),
@@ -212,7 +224,7 @@ class _MusicPageState extends State<MusicPage> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(color: _primary.withOpacity(0.15), shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow, color: _primary, size: 20),
+              child: Icon(song.playsInApp ? Icons.play_arrow : Icons.open_in_new, color: _primary, size: song.playsInApp ? 20 : 17),
             ),
           ],
         ),

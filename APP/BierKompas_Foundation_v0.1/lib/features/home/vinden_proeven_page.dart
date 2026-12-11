@@ -5,6 +5,7 @@ import '../books/books_page.dart';
 import '../catalog/beer_catalog_page.dart';
 import '../music/music_page.dart';
 import '../scan/scanned_beers_page.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -34,11 +35,11 @@ class VindenProevenPage extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          padding: BkLayout.pagePadding(context, top: 24, bottom: 32, minPadding: 20),
           children: [
             Text(
               'Ontdek bieren, lees erover en luister ernaar.',
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
             ),
             const SizedBox(height: 24),
             _OptionCard(
@@ -114,7 +115,7 @@ class _OptionCard extends StatelessWidget {
                 children: [
                   Text(title, style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 20, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text(subtitle, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
+                  Text(subtitle, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.4)),
                 ],
               ),
             ),

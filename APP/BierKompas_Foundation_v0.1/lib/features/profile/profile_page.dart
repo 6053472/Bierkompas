@@ -18,10 +18,15 @@ import 'notifications_service.dart';
 import 'profile_edit_page.dart';
 import 'settings_page.dart';
 import 'stats_service.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/ui/bk_tab_header.dart';
 import 'tasting_notes_service.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  const ProfilePage({super.key, this.onLogoTap});
+
+  /// Tik op het BierKompas-logo: terug naar Home.
+  final VoidCallback? onLogoTap;
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -230,52 +235,24 @@ class _ProfilePageState extends State<ProfilePage> {
     return Scaffold(
       backgroundColor: const Color(0xFF1E1712),
       body: SafeArea(
-        child: ListView(
-          padding: EdgeInsets.zero,
+        top: false,
+        child: Column(
           children: [
-
-            Container(
-              padding: const EdgeInsets.all(16.0),
-              decoration: const BoxDecoration(
-                color: Color(0xFF2C221C),
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(24),
-                  bottomRight: Radius.circular(24),
-                ),
-              ),
-              child: Row(
-                children: [
-                  if ((_stats?.currentStreak ?? 0) > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFD4B28C).withOpacity(0.15),
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFD4B28C).withOpacity(0.4)),
-                        ),
-                        child: Text(
-                          '🔥 ${_stats!.currentStreak}',
-                          maxLines: 1,
-                          softWrap: false,
-                          style: GoogleFonts.inter(color: const Color(0xFFD4B28C), fontSize: 13, fontWeight: FontWeight.bold),
-                        ),
-                      ),
-                    ),
-                  Expanded(
-                    child: Text(
-                      'Profiel',
-                      style: GoogleFonts.playfairDisplay(
-                        color: const Color(0xFFEFE6DD),
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+            BkTabHeader(
+              onLogoTap: widget.onLogoTap,
+              streak: _stats?.currentStreak ?? 0,
+              icon: Icons.person_rounded,
+              title: 'Profiel',
+              subtitle: 'Je account, vrienden en bier-paspoort.',
             ),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Op tablet/desktop een rustige kolom in het midden.
+                  final side = ((constraints.maxWidth - BkLayout.readingMaxWidth - 32) / 2).clamp(0.0, double.infinity);
+                  return ListView(
+          padding: EdgeInsets.symmetric(horizontal: side),
+          children: [
             const SizedBox(height: 24),
 
             Padding(
@@ -727,6 +704,11 @@ class _ProfilePageState extends State<ProfilePage> {
                   _buildFriendsSection(),
                   const SizedBox(height: 30),
                 ],
+              ),
+            ),
+          ],
+                  );
+                },
               ),
             ),
           ],

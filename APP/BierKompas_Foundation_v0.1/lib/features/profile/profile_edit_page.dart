@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import '../../shared/image_utils.dart';
 import '../auth/auth_service.dart';
 import 'friend_phone_service.dart';
+import '../../core/theme/app_theme.dart';
 
 class ProfileEditPage extends StatefulWidget {
   final AppUser? user;
@@ -154,23 +155,11 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
 
     return Scaffold(
       backgroundColor: _bg,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: _cream),
-        title: Text(
-          'Profiel bewerken',
-          style: GoogleFonts.playfairDisplay(
-            color: _cream,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: AppBar(title: const Text('Profiel bewerken')),
       body: SafeArea(
         top: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
+          padding: BkLayout.pagePadding(context, top: 16, bottom: 16, minPadding: 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
