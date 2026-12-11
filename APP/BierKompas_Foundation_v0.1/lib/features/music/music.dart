@@ -14,6 +14,13 @@ class Song {
   final String? coverUrl;
   final String? customListenUrl;
 
+  /// Audiobestand voor afspelen in de app (Storage-bucket "music", zie
+  /// supabase/muziek_afspelen.sql) en of de beheerder heeft bevestigd dat
+  /// BierKompas de afspeelrechten heeft. Alleen met beide speelt de app het
+  /// nummer zelf af; anders blijft de luisterlink hieronder gelden.
+  final String? audioUrl;
+  final bool audioRightsConfirmed;
+
   const Song({
     required this.id,
     required this.title,
@@ -22,7 +29,11 @@ class Song {
     this.featured = false,
     this.coverUrl,
     this.customListenUrl,
+    this.audioUrl,
+    this.audioRightsConfirmed = false,
   });
+
+  bool get playsInApp => audioRightsConfirmed && (audioUrl?.trim().isNotEmpty ?? false);
 
   /// Link om het nummer te beluisteren: de ingestelde link van de beheerder,
   /// anders een zoeklink op YouTube, zodat iedereen het kan afspelen zonder

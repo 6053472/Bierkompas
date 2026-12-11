@@ -29,6 +29,10 @@ Future<void> loadCustomSongs() async {
           coverUrl: row['cover_url'] as String?,
           customListenUrl: row['listen_url'] as String?,
           featured: (row['featured'] as bool?) ?? false,
+          // Kolommen uit supabase/muziek_afspelen.sql; zolang die niet is
+          // uitgevoerd zijn ze er niet en blijft alles een luisterlink.
+          audioUrl: row['audio_url'] as String?,
+          audioRightsConfirmed: (row['audio_rights_confirmed'] as bool?) ?? false,
         ));
     final databaseIsLeading = rows.any((row) => row['builtin_key'] != null);
     if (databaseIsLeading) songs.clear();

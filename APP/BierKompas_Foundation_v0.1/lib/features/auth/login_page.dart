@@ -6,9 +6,7 @@ import 'auth_service.dart';
 import 'auth_storage.dart';
 import 'consent_page.dart';
 import 'register_page.dart';
-
-const String _logoImage =
-    'https://lh3.googleusercontent.com/aida-public/AB6AXuBM580LJgGSlvZ-vRLbR8gR8YgCyscQpi9v23krIsU1Guv5lOfaBskJ9JU0mAQfjQ1lLx2JpEin-c8CRLQUKrrp2h9_rlhwvsXtUzKB82_sN9jqFo8KaIZ4p0n6lW7t7-a9ZBD17gqjKLyg7VthIMxzX5MEI8ErfqOXJhOV6IVqqi21Eo84uNNaBkkMfh3dS6SoiH87ofeiFMlfb7V-RoAaWbx94fXBu2zBenGe_GMOUk2P_--GMBAnIrE35R6aGf-bZA';
+import '../../shared/bierkompas_logo.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -154,28 +152,9 @@ class _LoginPageState extends State<LoginPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  // Logo in plaats van cirkel + titel.
-                  SizedBox(
-                    width: double.infinity,
-                    height: 90,
-                    child: Image.network(
-                      _logoImage,
-                      fit: BoxFit.contain,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Center(
-                          child: Text(
-                            'Bierkompas',
-                            style: GoogleFonts.playfairDisplay(
-                              color: cream,
-                              fontSize: 30,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  const SizedBox(height: 4),
+                  // Zelfde (lokaal opgeslagen) logo als in de app.
+                  const BierKompasLogo(height: 76),
+                  const SizedBox(height: 16),
                   Text(
                     'Welkom terug. Log in om verder te ontdekken.',
                     textAlign: TextAlign.center,

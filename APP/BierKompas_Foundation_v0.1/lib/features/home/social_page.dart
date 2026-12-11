@@ -8,6 +8,7 @@ import '../profile/cheers_service.dart';
 import '../profile/friend_qr.dart';
 import '../profile/friends_service.dart';
 import '../profile/friends_widgets.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -234,7 +235,7 @@ class _SocialPageState extends State<SocialPage> {
           color: _primary,
           onRefresh: _refreshAll,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+            padding: BkLayout.pagePadding(context, top: 20, bottom: 24, minPadding: 20),
             children: [
               Row(
                 children: [
@@ -298,7 +299,7 @@ class _SocialPageState extends State<SocialPage> {
   Widget _sectionLabel(String label) {
     return Text(
       label.toUpperCase(),
-      style: GoogleFonts.openSans(color: _primary, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 2),
+      style: GoogleFonts.inter(color: _primary, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 2),
     );
   }
 
@@ -334,7 +335,7 @@ class _SocialPageState extends State<SocialPage> {
     if (_friends.isEmpty) {
       return Text(
         'Je hebt nog geen Bier-vrienden. Voeg iemand toe op naam of laat je QR-code scannen.',
-        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
+        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14),
       );
     }
     final friends = [..._friends]..sort((a, b) {
@@ -367,7 +368,7 @@ class _SocialPageState extends State<SocialPage> {
     if (_suggestions.isEmpty) {
       return Text(
         'Geen suggesties op dit moment.',
-        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
+        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14),
       );
     }
     return Column(
@@ -391,7 +392,7 @@ class _SocialPageState extends State<SocialPage> {
               Expanded(
                 child: Text(
                   suggestion.name,
-                  style: GoogleFonts.openSans(color: _onSurface, fontSize: 15, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.inter(color: _onSurface, fontSize: 15, fontWeight: FontWeight.w600),
                 ),
               ),
               sent
@@ -403,7 +404,7 @@ class _SocialPageState extends State<SocialPage> {
                       ),
                       child: Text(
                         'Verzonden',
-                        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w600),
+                        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, fontWeight: FontWeight.w600),
                       ),
                     )
                   : GestureDetector(
@@ -416,7 +417,7 @@ class _SocialPageState extends State<SocialPage> {
                         ),
                         child: Text(
                           'Toevoegen',
-                          style: GoogleFonts.openSans(color: _onPrimary, fontSize: 13, fontWeight: FontWeight.w700),
+                          style: GoogleFonts.inter(color: _onPrimary, fontSize: 13, fontWeight: FontWeight.w700),
                         ),
                       ),
                     ),
@@ -445,7 +446,7 @@ class _SocialPageState extends State<SocialPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(message, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14)),
+        Text(message, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14)),
         const SizedBox(height: 8),
         OutlinedButton(
           onPressed: onRetry,

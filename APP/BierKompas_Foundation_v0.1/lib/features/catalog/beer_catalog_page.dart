@@ -8,6 +8,7 @@ import '../profile/chat_service.dart';
 import '../../shared/share_sheet.dart';
 import '../../shared/share_with_friend.dart';
 import 'beer_catalog_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -143,7 +144,7 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: BkLayout.pagePadding(context, top: 16, bottom: 8),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
@@ -154,11 +155,11 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
                 child: TextField(
                   controller: _searchController,
                   onChanged: _onSearchChanged,
-                  style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                  style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                   cursorColor: _primary,
                   decoration: InputDecoration(
                     hintText: 'Zoek op biernaam of brouwerij...',
-                    hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                    hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                     border: InputBorder.none,
                     icon: const Icon(Icons.search, color: _onSurfaceVariant),
                   ),
@@ -167,7 +168,7 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
             ),
             if (_styles.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: BkLayout.pagePadding(context),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(
@@ -181,10 +182,10 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
                       isExpanded: true,
                       dropdownColor: _cardColor,
                       iconEnabledColor: _primary,
-                      style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
-                      hint: Text('Alle bierstijlen', style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+                      style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
+                      hint: Text('Alle bierstijlen', style: GoogleFonts.inter(color: _onSurfaceVariant)),
                       items: [
-                        DropdownMenuItem<String?>(value: null, child: Text('Alle bierstijlen', style: GoogleFonts.openSans(color: _onSurface))),
+                        DropdownMenuItem<String?>(value: null, child: Text('Alle bierstijlen', style: GoogleFonts.inter(color: _onSurface))),
                         for (final s in _styles)
                           DropdownMenuItem<String?>(value: s.stijl, child: Text('${s.stijl} (${s.aantal})', overflow: TextOverflow.ellipsis)),
                       ],
@@ -213,7 +214,7 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
         child: Padding(
           padding: const EdgeInsets.all(32),
           child: Text('Kon de bierdatabase niet laden: $_error',
-              textAlign: TextAlign.center, style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+              textAlign: TextAlign.center, style: GoogleFonts.inter(color: _onSurfaceVariant)),
         ),
       );
     }
@@ -226,14 +227,14 @@ class _BeerCatalogPageState extends State<BeerCatalogPage> {
                 ? 'De bierdatabase is nog leeg.'
                 : 'Geen bieren gevonden.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(color: _onSurfaceVariant),
+            style: GoogleFonts.inter(color: _onSurfaceVariant),
           ),
         ),
       );
     }
     return ListView.separated(
       controller: _scrollController,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: BkLayout.pagePadding(context, top: 8, bottom: 24, minPadding: 16),
       itemCount: _beers.length + (_loading || _hasMore ? 1 : 0),
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
@@ -302,7 +303,7 @@ class _BeerCard extends StatelessWidget {
                   Text(beer.naam, style: GoogleFonts.playfairDisplay(color: _primary, fontSize: 17, fontWeight: FontWeight.w600)),
                   if (beer.brouwerij != null) ...[
                     const SizedBox(height: 2),
-                    Text(beer.brouwerij!, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+                    Text(beer.brouwerij!, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
                   ],
                   if (tags.isNotEmpty) ...[
                     const SizedBox(height: 10),
@@ -325,7 +326,7 @@ class _BeerCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _outlineVariant),
         ),
-        child: Text(label, style: GoogleFonts.openSans(color: _onSurface, fontSize: 11)),
+        child: Text(label, style: GoogleFonts.inter(color: _onSurface, fontSize: 11)),
       );
 }
 
@@ -370,7 +371,7 @@ class _SourceButtonState extends State<_SourceButton> {
         return TextButton.icon(
           onPressed: () => _open(source.uri),
           icon: const Icon(Icons.open_in_new, color: _primary, size: 16),
-          label: Text(label, style: GoogleFonts.openSans(color: _primary, fontSize: 13)),
+          label: Text(label, style: GoogleFonts.inter(color: _primary, fontSize: 13)),
         );
       },
     );
@@ -463,7 +464,7 @@ class _BeerDetailSheet extends StatelessWidget {
             ),
             if (beer.brouwerij != null) ...[
               const SizedBox(height: 4),
-              Text(beer.brouwerij!, style: GoogleFonts.openSans(color: _primary, fontSize: 14)),
+              Text(beer.brouwerij!, style: GoogleFonts.inter(color: _primary, fontSize: 14)),
             ],
             const SizedBox(height: 16),
             for (final (label, value) in rows)
@@ -472,13 +473,13 @@ class _BeerDetailSheet extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(width: 130, child: Text(label, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13))),
-                    Expanded(child: Text(value, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13, height: 1.4))),
+                    SizedBox(width: 130, child: Text(label, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13))),
+                    Expanded(child: Text(value, style: GoogleFonts.inter(color: _onSurface, fontSize: 13, height: 1.4))),
                   ],
                 ),
               ),
             const SizedBox(height: 16),
-            Text('Bron: ${beer.bron}', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 11)),
+            Text('Bron: ${beer.bron}', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 11)),
             _SourceButton(beer: beer),
           ],
         ),

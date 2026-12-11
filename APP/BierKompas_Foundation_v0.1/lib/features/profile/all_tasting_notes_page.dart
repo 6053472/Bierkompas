@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'create_tasting_note_page.dart';
 import 'tasting_notes_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -55,16 +56,16 @@ class _AllTastingNotesPageState extends State<AllTastingNotesPage> {
         title: Text('Notitie verwijderen?', style: GoogleFonts.playfairDisplay(color: _onSurface)),
         content: Text(
           'Weet je zeker dat je je proefnotitie over "${note.beerName}" wilt verwijderen?',
-          style: GoogleFonts.openSans(color: _onSurfaceVariant),
+          style: GoogleFonts.inter(color: _onSurfaceVariant),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: Text('Annuleren', style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+            child: Text('Annuleren', style: GoogleFonts.inter(color: _onSurfaceVariant)),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: Text('Verwijderen', style: GoogleFonts.openSans(color: Colors.redAccent)),
+            child: Text('Verwijderen', style: GoogleFonts.inter(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -107,7 +108,7 @@ class _AllTastingNotesPageState extends State<AllTastingNotesPage> {
         ),
         body: SafeArea(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+            padding: BkLayout.pagePadding(context, top: 0, bottom: 24, minPadding: 16),
             children: [
               Text(
                 'Mijn Proefnotities',

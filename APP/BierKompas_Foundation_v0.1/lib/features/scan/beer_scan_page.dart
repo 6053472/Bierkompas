@@ -217,7 +217,7 @@ class _BeerScanPageState extends State<BeerScanPage> {
                     ? 'Bierkompas heeft geen toestemming voor de camera. Zet dit aan bij Instellingen om bieren te kunnen scannen.'
                     : 'Bierkompas heeft toegang tot je camera nodig om een barcode te kunnen scannen.',
                 textAlign: TextAlign.center,
-                style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+                style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -232,14 +232,14 @@ class _BeerScanPageState extends State<BeerScanPage> {
                   ),
                   child: Text(
                     _permanentlyDenied ? 'Open instellingen' : 'Toestemming geven',
-                    style: GoogleFonts.openSans(fontWeight: FontWeight.bold),
+                    style: GoogleFonts.inter(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text('Sluiten', style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+                child: Text('Sluiten', style: GoogleFonts.inter(color: _onSurfaceVariant)),
               ),
             ],
           ),
@@ -268,7 +268,7 @@ class _BeerScanPageState extends State<BeerScanPage> {
               Text(
                 error.errorDetails?.message ?? error.errorCode.name,
                 textAlign: TextAlign.center,
-                style: GoogleFonts.openSans(color: Colors.white70, fontSize: 13),
+                style: GoogleFonts.inter(color: Colors.white70, fontSize: 13),
               ),
             ],
           ),
@@ -324,7 +324,7 @@ class _BeerScanPageState extends State<BeerScanPage> {
           Text(
             'Richt de camera op de barcode van het flesje of blikje.',
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(color: Colors.white.withOpacity(0.8), fontSize: 14, height: 1.4),
+            style: GoogleFonts.inter(color: Colors.white.withOpacity(0.8), fontSize: 14, height: 1.4),
           ),
         ],
       ),
@@ -393,7 +393,7 @@ class _ResultSheet extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+            style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
           ),
           const SizedBox(height: 24),
           SizedBox(
@@ -406,7 +406,7 @@ class _ResultSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
-              child: Text(primaryLabel, style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+              child: Text(primaryLabel, style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
             ),
           ),
           if (secondaryLabel != null) ...[
@@ -416,7 +416,7 @@ class _ResultSheet extends StatelessWidget {
               child: TextButton(
                 onPressed: onSecondary,
                 style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12)),
-                child: Text(secondaryLabel!, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontWeight: FontWeight.w600)),
+                child: Text(secondaryLabel!, style: GoogleFonts.inter(color: _onSurfaceVariant, fontWeight: FontWeight.w600)),
               ),
             ),
           ],
@@ -511,7 +511,7 @@ class _BeerFoundSheet extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         '${beer.style} • ${beer.abv}',
-                        style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13),
+                        style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13),
                       ),
                     ],
                   ),
@@ -565,7 +565,7 @@ class _BeerFoundSheet extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Sluiten', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                child: Text('Sluiten', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -583,7 +583,7 @@ class _BeerFoundSheet extends StatelessWidget {
         children: [
           Icon(icon, color: c, size: 20),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13))),
+          Expanded(child: Text(text, style: GoogleFonts.inter(color: _onSurface, fontSize: 13))),
         ],
       ),
     );

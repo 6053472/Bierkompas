@@ -247,7 +247,7 @@ class _VideoReelPageState extends State<VideoReelPage> {
                 children: [
                   Icon(icon, color: _onSurfaceVariant.withOpacity(0.6), size: 48),
                   const SizedBox(height: 12),
-                  Text(message, textAlign: TextAlign.center, style: GoogleFonts.openSans(color: _onSurfaceVariant)),
+                  Text(message, textAlign: TextAlign.center, style: GoogleFonts.inter(color: _onSurfaceVariant)),
                 ],
               ),
             ),
@@ -331,7 +331,7 @@ class _ReelPage extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: _cardColor.withOpacity(0.85), borderRadius: BorderRadius.circular(999)),
                     child: Text(video.category,
-                        style: GoogleFonts.openSans(color: _primary, fontSize: 11, fontWeight: FontWeight.w600)),
+                        style: GoogleFonts.inter(color: _primary, fontSize: 11, fontWeight: FontWeight.w600)),
                   ),
                   const SizedBox(height: 8),
                   Text(video.title,
@@ -393,7 +393,7 @@ class _HostedPlayer extends StatelessWidget {
             child: Text(
               'Deze video kan op dit apparaat niet worden afgespeeld.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.openSans(color: _onSurface, fontSize: 13),
+              style: GoogleFonts.inter(color: _onSurface, fontSize: 13),
             ),
           ),
         ),

@@ -1,7 +1,7 @@
 name: bierkompas
 description: BierKompas Foundation v0.1
 publish_to: "none"
-version: 1.0.0+20
+version: 1.0.0+22
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -29,6 +29,7 @@ dependencies:
   web: ^1.1.1
   qr_flutter: ^4.1.0
   cupertino_icons: ^2.0.0
+  audioplayers: ^6.8.1
 
 flutter:
   uses-material-design: true
@@ -37,5 +38,7 @@ flutter:
     - assets/books/
     - assets/music/
     - assets/feed/
+    - assets/branding/
+    - assets/sounds/
 dev_dependencies:
   flutter_lints: ^6.0.0

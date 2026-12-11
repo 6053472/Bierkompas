@@ -9,6 +9,7 @@ import '../../shared/image_utils.dart';
 import '../../shared/postal_code_utils.dart';
 import '../../shared/postcode_lookup.dart';
 import 'horeca_submission_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -187,7 +188,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
             Text(
               'Bedankt! Deze horecagelegenheid wordt eerst beoordeeld door een beheerder. Zodra die is goedgekeurd, verschijnt hij op de kaart voor alle gebruikers.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -200,7 +201,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Terug naar de kaart', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                child: Text('Terug naar de kaart', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -213,11 +214,11 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.all(20),
+        padding: BkLayout.pagePadding(context, top: 20, bottom: 20, minPadding: 20),
         children: [
           Text(
             'Vul de gegevens van de horecagelegenheid in. Na goedkeuring door een beheerder wordt hij zichtbaar op de kaart voor alle Bierkompas-gebruikers.',
-            style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
+            style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
           ),
           const SizedBox(height: 20),
           _photoPicker(),
@@ -253,7 +254,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-              child: Text(_error!, style: GoogleFonts.openSans(color: Colors.redAccent, fontSize: 13)),
+              child: Text(_error!, style: GoogleFonts.inter(color: Colors.redAccent, fontSize: 13)),
             ),
           ],
           const SizedBox(height: 24),
@@ -269,7 +270,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
               ),
               child: _submitting
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: _onPrimary))
-                  : Text('Aanmelden ter goedkeuring', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                  : Text('Aanmelden ter goedkeuring', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -295,7 +296,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
                 children: [
                   const Icon(Icons.add_photo_alternate_outlined, color: _onSurfaceVariant, size: 32),
                   const SizedBox(height: 8),
-                  Text('Foto van de locatie toevoegen', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+                  Text('Foto van de locatie toevoegen', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
                 ],
               )
             : Align(
@@ -325,7 +326,7 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
+        Text(label, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600)),
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
@@ -334,10 +335,10 @@ class _HorecaSubmissionPageState extends State<HorecaSubmissionPage> {
           validator: optional
               ? null
               : (value) => (value == null || value.trim().isEmpty) ? 'Verplicht veld' : validator?.call(value),
-          style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
+          style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant.withOpacity(0.6), fontSize: 14),
+            hintStyle: GoogleFonts.inter(color: _onSurfaceVariant.withOpacity(0.6), fontSize: 14),
             filled: true,
             fillColor: _fieldColor,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),

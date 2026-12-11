@@ -6,6 +6,7 @@ import '../../shared/cover_image.dart';
 import '../../shared/share_sheet.dart';
 import 'books.dart';
 import 'books_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -96,11 +97,11 @@ class _BooksPageState extends State<BooksPage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+          padding: BkLayout.pagePadding(context, top: 24, bottom: 32, minPadding: 20, maxWidth: BkLayout.contentMaxWidth),
           children: [
             Text(
               'COLLECTIE',
-              style: GoogleFonts.openSans(color: _primary, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 2.6),
+              style: GoogleFonts.inter(color: _primary, fontSize: 13, fontWeight: FontWeight.w600, letterSpacing: 2.6),
             ),
             const SizedBox(height: 8),
             Text(
@@ -132,12 +133,18 @@ class _BooksPageState extends State<BooksPage> {
                 child: Text(
                   'Geen boeken in deze lijst.',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
+                  style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14),
                 ),
               )
             else
               GridView.count(
-                crossAxisCount: 2,
+                // Telefoon 2 kolommen; tablet 3; desktop 4 (anders worden de
+                // omslagen onnodig groot).
+                crossAxisCount: MediaQuery.sizeOf(context).width >= 1000
+                    ? 4
+                    : MediaQuery.sizeOf(context).width >= 600
+                        ? 3
+                        : 2,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 20,
                 childAspectRatio: 0.52,
@@ -174,7 +181,7 @@ class _BooksPageState extends State<BooksPage> {
                 ),
                 child: Text(
                   labels[filter]!,
-                  style: GoogleFonts.openSans(
+                  style: GoogleFonts.inter(
                     color: _filter == filter ? _primary : _onSurfaceVariant,
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -213,15 +220,15 @@ class _BooksPageState extends State<BooksPage> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(color: _primary.withOpacity(0.18), borderRadius: BorderRadius.circular(999)),
-                    child: Text('Nu aan het lezen', style: GoogleFonts.openSans(color: _primary, fontSize: 11, fontWeight: FontWeight.w600)),
+                    child: Text('Nu aan het lezen', style: GoogleFonts.inter(color: _primary, fontSize: 11, fontWeight: FontWeight.w600)),
                   ),
                   const SizedBox(height: 10),
                   Text(book.title, style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 18, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
-                  Text('Door ${book.author}', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+                  Text('Door ${book.author}', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
                   if (book.caption != null) ...[
                     const SizedBox(height: 6),
-                    Text(book.caption!, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontStyle: FontStyle.italic)),
+                    Text(book.caption!, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontStyle: FontStyle.italic)),
                   ],
                 ],
               ),
@@ -269,9 +276,9 @@ class _BooksPageState extends State<BooksPage> {
       decoration: BoxDecoration(color: _background, borderRadius: BorderRadius.circular(12), border: Border.all(color: _outline)),
       child: Column(
         children: [
-          Text(value, style: GoogleFonts.openSans(color: _primary, fontSize: 20, fontWeight: FontWeight.bold)),
+          Text(value, style: GoogleFonts.inter(color: _primary, fontSize: 20, fontWeight: FontWeight.bold)),
           const SizedBox(height: 2),
-          Text(label, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+          Text(label, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
         ],
       ),
     );
@@ -307,7 +314,7 @@ class _BooksPageState extends State<BooksPage> {
                       ),
                       child: Text(
                         status.label.toUpperCase(),
-                        style: GoogleFonts.openSans(
+                        style: GoogleFonts.inter(
                           color: status == BookStatus.finished ? _onPrimary : _primary,
                           fontSize: 9,
                           fontWeight: FontWeight.bold,
@@ -320,9 +327,9 @@ class _BooksPageState extends State<BooksPage> {
             ),
           ),
           const SizedBox(height: 10),
-          Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
+          Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
           const SizedBox(height: 2),
-          Text(book.author, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12)),
+          Text(book.author, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
         ],
       ),
     );
@@ -368,17 +375,17 @@ class _BookSheetState extends State<_BookSheet> {
             const SizedBox(height: 20),
             Text(book.title, style: GoogleFonts.playfairDisplay(color: _onSurface, fontSize: 22, fontWeight: FontWeight.w700)),
             const SizedBox(height: 4),
-            Text('Door ${book.author}', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14)),
+            Text('Door ${book.author}', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14)),
             if (book.caption != null) ...[
               const SizedBox(height: 8),
-              Text(book.caption!, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, fontStyle: FontStyle.italic, height: 1.4)),
+              Text(book.caption!, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, fontStyle: FontStyle.italic, height: 1.4)),
             ],
             if (book.subtitle != null) ...[
               const SizedBox(height: 12),
-              Text(book.subtitle!, style: GoogleFonts.openSans(color: _onSurface, fontSize: 14, height: 1.5)),
+              Text(book.subtitle!, style: GoogleFonts.inter(color: _onSurface, fontSize: 14, height: 1.5)),
             ],
             const SizedBox(height: 20),
-            Text('LEESSTATUS', style: GoogleFonts.openSans(color: _primary, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 2)),
+            Text('LEESSTATUS', style: GoogleFonts.inter(color: _primary, fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 2)),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -396,7 +403,7 @@ class _BookSheetState extends State<_BookSheet> {
                       ),
                       child: Text(
                         status.label,
-                        style: GoogleFonts.openSans(
+                        style: GoogleFonts.inter(
                           color: _status == status ? _onPrimary : _onSurfaceVariant,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
@@ -417,7 +424,7 @@ class _BookSheetState extends State<_BookSheet> {
                     if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
                   },
                   icon: const Icon(Icons.open_in_new, color: _onPrimary, size: 18),
-                  label: Text('Bekijk / Kopen', style: GoogleFonts.openSans(color: _onPrimary, fontWeight: FontWeight.bold)),
+                  label: Text('Bekijk / Kopen', style: GoogleFonts.inter(color: _onPrimary, fontWeight: FontWeight.bold)),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
@@ -438,7 +445,7 @@ class _BookSheetState extends State<_BookSheet> {
                   onShared: recordBadgeShareAction,
                 ),
                 icon: const Icon(Icons.ios_share, color: _primary, size: 18),
-                label: Text('Delen', style: GoogleFonts.openSans(color: _primary, fontWeight: FontWeight.bold)),
+                label: Text('Delen', style: GoogleFonts.inter(color: _primary, fontWeight: FontWeight.bold)),
                 style: OutlinedButton.styleFrom(
                   side: const BorderSide(color: _primary),
                   padding: const EdgeInsets.symmetric(vertical: 14),

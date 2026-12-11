@@ -154,7 +154,7 @@ class FeedCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   item.body,
-                  style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+                  style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
                 ),
                 if (footer != null) ...[
                   const SizedBox(height: 12),
@@ -184,7 +184,7 @@ class FeedCard extends StatelessWidget {
           const SizedBox(width: 6),
           Text(
             label,
-            style: GoogleFonts.openSans(
+            style: GoogleFonts.inter(
               color: _primary,
               fontSize: 10,
               fontWeight: FontWeight.w600,
@@ -197,7 +197,7 @@ class FeedCard extends StatelessWidget {
   }
 
   Widget? _buildFooter() {
-    final metaStyle = GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12);
+    final metaStyle = GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12);
     switch (item.type) {
       case FeedItemType.review:
         final rating = item.rating ?? 0;

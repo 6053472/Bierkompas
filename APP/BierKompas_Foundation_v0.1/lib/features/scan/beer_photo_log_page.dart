@@ -9,6 +9,7 @@ import '../../shared/image_utils.dart';
 import '../favorites/beers.dart';
 import 'beer_scan_service.dart';
 import 'beer_submission_page.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -75,7 +76,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
           children: [
             ListTile(
               leading: const Icon(Icons.camera_alt_outlined, color: _primary),
-              title: Text('Foto maken', style: GoogleFonts.openSans(color: _onSurface)),
+              title: Text('Foto maken', style: GoogleFonts.inter(color: _onSurface)),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickPhoto(ImageSource.camera);
@@ -83,7 +84,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
             ),
             ListTile(
               leading: const Icon(Icons.photo_library_outlined, color: _primary),
-              title: Text('Kiezen uit galerij', style: GoogleFonts.openSans(color: _onSurface)),
+              title: Text('Kiezen uit galerij', style: GoogleFonts.inter(color: _onSurface)),
               onTap: () {
                 Navigator.pop(sheetContext);
                 _pickPhoto(ImageSource.gallery);
@@ -166,7 +167,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
             Text(
               '"${_selectedBeer?.name}" staat met je foto in je gescande bieren.',
               textAlign: TextAlign.center,
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14, height: 1.5),
             ),
             const SizedBox(height: 24),
             SizedBox(
@@ -179,7 +180,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
-                child: Text('Terug', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                child: Text('Terug', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
               ),
             ),
           ],
@@ -199,11 +200,11 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
 
   Widget _buildForm() {
     return ListView(
-      padding: const EdgeInsets.all(20),
+      padding: BkLayout.pagePadding(context, top: 20, bottom: 20, minPadding: 20),
       children: [
         Text(
           'Geen barcode bij de hand? Maak een foto van het bier of etiket en kies zelf welk bier het is.',
-          style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
+          style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13, height: 1.5),
         ),
         const SizedBox(height: 20),
         _photoPicker(),
@@ -222,10 +223,10 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
                 child: TextField(
                   controller: _searchController,
                   onChanged: (_) => setState(() {}),
-                  style: GoogleFonts.openSans(color: _onSurface, fontSize: 14),
+                  style: GoogleFonts.inter(color: _onSurface, fontSize: 14),
                   decoration: InputDecoration(
                     hintText: 'Zoek op naam of brouwerij...',
-                    hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 14),
+                    hintStyle: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 14),
                     border: InputBorder.none,
                     isDense: true,
                   ),
@@ -244,7 +245,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
             icon: const Icon(Icons.add_circle_outline, color: _primary, size: 18),
             label: Text(
               'Staat je bier er niet tussen? Meld het aan',
-              style: GoogleFonts.openSans(color: _primary, fontSize: 13, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(color: _primary, fontSize: 13, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -253,7 +254,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(color: Colors.redAccent.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
-            child: Text(_error!, style: GoogleFonts.openSans(color: Colors.redAccent, fontSize: 13)),
+            child: Text(_error!, style: GoogleFonts.inter(color: Colors.redAccent, fontSize: 13)),
           ),
         ],
         const SizedBox(height: 24),
@@ -270,7 +271,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
             ),
             child: _submitting
                 ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: _onPrimary))
-                : Text('Loggen', style: GoogleFonts.openSans(fontWeight: FontWeight.bold)),
+                : Text('Loggen', style: GoogleFonts.inter(fontWeight: FontWeight.bold)),
           ),
         ),
       ],
@@ -295,7 +296,7 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
                 children: [
                   const Icon(Icons.add_a_photo_outlined, color: _onSurfaceVariant, size: 32),
                   const SizedBox(height: 8),
-                  Text('Foto maken of kiezen', style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 13)),
+                  Text('Foto maken of kiezen', style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 13)),
                 ],
               )
             : Align(
@@ -348,8 +349,8 @@ class _BeerPhotoLogPageState extends State<BeerPhotoLogPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(beer.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
-                    Text('${beer.style} • ${beer.abv}', maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 11)),
+                    Text(beer.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurface, fontSize: 13, fontWeight: FontWeight.w600)),
+                    Text('${beer.style} • ${beer.abv}', maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 11)),
                   ],
                 ),
               ),

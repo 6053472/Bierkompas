@@ -7,6 +7,7 @@ import '../favorites/beers.dart';
 import '../feed/feed_service.dart';
 import 'stats_service.dart';
 import 'tasting_notes_service.dart';
+import '../../core/theme/app_theme.dart';
 
 const _background = Color(0xFF1E1712);
 const _cardColor = Color(0xFF2C221C);
@@ -127,7 +128,7 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
                         height: 16,
                         child: CircularProgressIndicator(strokeWidth: 2, color: _onPrimary),
                       )
-                    : Text('Opslaan', style: GoogleFonts.openSans(fontWeight: FontWeight.bold, fontSize: 13)),
+                    : Text('Opslaan', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 13)),
               ),
             ),
           ),
@@ -135,11 +136,11 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: BkLayout.pagePadding(context, top: 20, bottom: 20, minPadding: 20),
           children: [
             Text(
               'Bier',
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Autocomplete<Beer>(
@@ -158,7 +159,7 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
                   onChanged: (text) => setState(() {
                     if (text.trim() != _selectedBeer?.name) _selectedBeer = null;
                   }),
-                  style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                  style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                   cursorColor: _primary,
                   decoration: _inputDecoration('Naam van het bier'),
                 );
@@ -177,9 +178,9 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
                       itemBuilder: (context, index) {
                         final option = options.elementAt(index);
                         return ListTile(
-                          title: Text(option.name, style: GoogleFonts.openSans(color: _onSurface)),
+                          title: Text(option.name, style: GoogleFonts.inter(color: _onSurface)),
                           subtitle: option.brewery != null
-                              ? Text(option.brewery!, style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12))
+                              ? Text(option.brewery!, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12))
                               : null,
                           onTap: () => onSelected(option),
                         );
@@ -192,7 +193,7 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
             const SizedBox(height: 20),
             Text(
               'Beoordeling',
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Row(
@@ -211,7 +212,7 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
             const SizedBox(height: 12),
             Text(
               'Proefnotitie',
-              style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
+              style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
             Container(
@@ -227,13 +228,13 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
                 minLines: 4,
                 maxLength: 500,
                 onChanged: (_) => setState(() {}),
-                style: GoogleFonts.openSans(color: _onSurface, fontSize: 15),
+                style: GoogleFonts.inter(color: _onSurface, fontSize: 15),
                 cursorColor: _primary,
                 decoration: InputDecoration(
                   hintText: 'Hoe smaakte het? Kleur, geur, afdronk...',
-                  hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+                  hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
                   border: InputBorder.none,
-                  counterStyle: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 11),
+                  counterStyle: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 11),
                 ),
               ),
             ),
@@ -248,10 +249,10 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
                 value: _shareToFeed,
                 onChanged: (value) => setState(() => _shareToFeed = value),
                 activeColor: _primary,
-                title: Text('Ook delen als bierpost', style: GoogleFonts.openSans(color: _onSurface, fontWeight: FontWeight.w600)),
+                title: Text('Ook delen als bierpost', style: GoogleFonts.inter(color: _onSurface, fontWeight: FontWeight.w600)),
                 subtitle: Text(
                   'Verschijnt (na goedkeuring door een beheerder) als review in de Ontdek-feed.',
-                  style: GoogleFonts.openSans(color: _onSurfaceVariant, fontSize: 12),
+                  style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12),
                 ),
               ),
             ),
@@ -263,7 +264,7 @@ class _CreateTastingNotePageState extends State<CreateTastingNotePage> {
 
   InputDecoration _inputDecoration(String hint) => InputDecoration(
         hintText: hint,
-        hintStyle: GoogleFonts.openSans(color: _onSurfaceVariant),
+        hintStyle: GoogleFonts.inter(color: _onSurfaceVariant),
         filled: true,
         fillColor: _cardColor,
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),

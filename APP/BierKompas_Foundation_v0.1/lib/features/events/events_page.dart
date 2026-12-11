@@ -7,7 +7,9 @@ import '../profile/chat_service.dart';
 import '../profile/friends_service.dart';
 import 'admin_events_page.dart';
 import 'event_create.dart';
-import '../../shared/profile_avatar_button.dart';
+import '../../core/theme/app_theme.dart';
+import '../../shared/ui/bk_states.dart';
+import '../../shared/ui/bk_tab_header.dart';
 import '../../shared/linkified_text.dart';
 import '../../shared/route_launcher.dart';
 import '../../shared/share_sheet.dart';
@@ -17,6 +19,7 @@ class EventsPage extends StatefulWidget {
     super.key,
     this.avatarUrl,
     this.onProfileTap,
+    this.onLogoTap,
     this.streak = 0,
     this.openEventId,
     this.onEventOpened,
@@ -24,6 +27,9 @@ class EventsPage extends StatefulWidget {
 
   final String? avatarUrl;
   final VoidCallback? onProfileTap;
+
+  /// Tik op het BierKompas-logo: terug naar Home.
+  final VoidCallback? onLogoTap;
   final int streak;
 
   /// Evenement dat direct geopend moet worden (bijv. na een tik op Ontdek).
@@ -948,13 +954,20 @@ class _EventsPageState extends State<EventsPage> with WidgetsBindingObserver {
             ],
           ),
           const SizedBox(height: 7),
-          GridView.count(
-            crossAxisCount: 7,
-            shrinkWrap: true,
-            physics:
-                const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1,
-            children: days,
+          // Op brede schermen worden de dagcellen niet hoger dan 64 px,
+          // zodat de kalender niet het hele scherm vult.
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cellWidth = constraints.maxWidth / 7;
+              final aspect = cellWidth > 64 ? cellWidth / 64 : 1.0;
+              return GridView.count(
+                crossAxisCount: 7,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                childAspectRatio: aspect,
+                children: days,
+              );
+            },
           ),
         ],
       ),
@@ -2877,182 +2890,39 @@ class _EventsPageState extends State<EventsPage> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: backgroundColor,
-      appBar: PreferredSize(
-        preferredSize:
-            const Size.fromHeight(155),
-        child: Container(
-          decoration:
-              const BoxDecoration(
-            color: cardColor,
-            borderRadius:
-                BorderRadius.only(
-              bottomLeft:
-                  Radius.circular(26),
-              bottomRight:
-                  Radius.circular(26),
-            ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding:
-                  const EdgeInsets.fromLTRB(
-                18,
-                10,
-                18,
-                18,
-              ),
-              child: Column(
-                crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      if (widget.streak > 0)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                            decoration: BoxDecoration(
-                              color: beigeColor.withOpacity(0.15),
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(color: beigeColor.withOpacity(0.4)),
-                            ),
-                            child: Text(
-                              '🔥 ${widget.streak}',
-                              maxLines: 1,
-                              softWrap: false,
-                              style: GoogleFonts.inter(color: beigeColor, fontSize: 13, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                        ),
-                      Container(
-                        width: 44,
-                        height: 44,
-                        decoration:
-                            BoxDecoration(
-                          color:
-                              backgroundColor,
-                          borderRadius:
-                              BorderRadius
-                                  .circular(
-                            13,
-                          ),
-                        ),
-                        child: const Icon(
-                          Icons.sports_bar,
-                          color: beigeColor,
-                          size: 25,
-                        ),
+      body: Column(
+        children: [
+          BkTabHeader(
+            onLogoTap: widget.onLogoTap,
+            streak: widget.streak,
+            avatarUrl: widget.avatarUrl,
+            onProfileTap: widget.onProfileTap,
+            icon: Icons.calendar_month_rounded,
+            title: 'Evenementen',
+            subtitle: 'Ontdek bierproeverijen, festivals en meer.',
+            actions: [
+              if (_isAdmin)
+                BkHeaderAction(
+                  icon: Icons.admin_panel_settings,
+                  tooltip: 'Evenementen beheren',
+                  highlighted: true,
+                  onPressed: () async {
+                    await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const AdminEventsPage(),
                       ),
-                      const SizedBox(width: 11),
-                      Expanded(
-                        child: Text(
-                          'Evenementen',
-                          style: GoogleFonts
-                              .playfairDisplay(
-                            color: textColor,
-                            fontSize: 27,
-                            fontWeight:
-                                FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      if (_isAdmin)
-                        Padding(
-                          padding:
-                              const EdgeInsets
-                                  .only(
-                            right: 8,
-                          ),
-                          child: Material(
-                            color:
-                                const Color(
-                              0xFFD4A340,
-                            ),
-                            borderRadius:
-                                BorderRadius
-                                    .circular(
-                              12,
-                            ),
-                            child: InkWell(
-                              borderRadius:
-                                  BorderRadius
-                                      .circular(
-                                12,
-                              ),
-                              onTap: () async {
-                                await Navigator
-                                    .push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder:
-                                        (context) =>
-                                            const AdminEventsPage(),
-                                  ),
-                                );
+                    );
 
-                                if (mounted) {
-                                  setState(
-                                      () {});
-                                }
-                              },
-                              child:
-                                  const Padding(
-                                padding:
-                                    EdgeInsets
-                                        .symmetric(
-                                  horizontal: 10,
-                                  vertical: 9,
-                                ),
-                                child: Icon(
-                                  Icons
-                                      .admin_panel_settings,
-                                  color:
-                                      backgroundColor,
-                                  size: 20,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (widget.onProfileTap !=
-                          null)
-                        ProfileAvatarButton(
-                          onTap:
-                              widget.onProfileTap!,
-                          avatarUrl:
-                              widget.avatarUrl,
-                        ),
-                    ],
-                  ),
-                  const SizedBox(height: 17),
-                  Text(
-                    'De Moderne Events',
-                    style: GoogleFonts
-                        .playfairDisplay(
-                      color: beigeColor,
-                      fontSize: 24,
-                      fontWeight:
-                          FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Ontdek bierproeverijen, festivals en meer.',
-                    style:
-                        GoogleFonts.inter(
-                      color:
-                          secondaryTextColor,
-                      fontSize: 12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+                    if (mounted) {
+                      setState(() {});
+                    }
+                  },
+                ),
+            ],
           ),
-        ),
-      ),
-      body: FutureBuilder<
+          Expanded(
+            child: FutureBuilder<
           Map<String, dynamic>>(
         future: _fetchAllEventData(),
         builder: (
@@ -3062,58 +2932,15 @@ class _EventsPageState extends State<EventsPage> with WidgetsBindingObserver {
           if (snapshot.connectionState ==
                   ConnectionState.waiting &&
               _lastEventData == null) {
-            return const Center(
-              child:
-                  CircularProgressIndicator(
-                color: beigeColor,
-              ),
-            );
+            return const BkLoading(message: 'Evenementen laden...');
           }
 
           if (snapshot.hasError) {
-            return Center(
-              child: Padding(
-                padding:
-                    const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisAlignment:
-                      MainAxisAlignment.center,
-                  children: [
-                    const Icon(
-                      Icons.error_outline,
-                      color:
-                          Colors.redAccent,
-                      size: 42,
-                    ),
-                    const SizedBox(
-                        height: 12),
-                    Text(
-                      'Evenementen konden niet worden geladen.',
-                      textAlign:
-                          TextAlign.center,
-                      style:
-                          GoogleFonts.inter(
-                        color: textColor,
-                        fontSize: 15,
-                        fontWeight:
-                            FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(
-                        height: 6),
-                    Text(
-                      '${snapshot.error}',
-                      textAlign:
-                          TextAlign.center,
-                      style:
-                          GoogleFonts.inter(
-                        color:
-                            secondaryTextColor,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ],
-                ),
+            return SingleChildScrollView(
+              child: BkMessage.error(
+                title: 'Evenementen konden niet worden geladen',
+                message: '${snapshot.error}',
+                onAction: () => setState(() {}),
               ),
             );
           }
@@ -3142,30 +2969,66 @@ class _EventsPageState extends State<EventsPage> with WidgetsBindingObserver {
                 ),
               );
             },
-            child: ListView(
-              physics:
-                  const AlwaysScrollableScrollPhysics(),
-              padding:
-                  const EdgeInsets.fromLTRB(
-                16,
-                18,
-                16,
-                100,
-              ),
-              children: [
-                _buildCalendar(
-                  approvedEvents,
-                ),
-                _buildSelectedDayEvents(
-                  approvedEvents,
-                ),
-                _buildPendingEvents(
-                  pendingEvents,
-                ),
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final horizontal = BkLayout.horizontalPadding(constraints.maxWidth);
+                // Breed scherm: kalender links, dag-overzicht rechts.
+                final twoColumns = constraints.maxWidth - 2 * horizontal >= 860;
+                return ListView(
+                  physics:
+                      const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    horizontal,
+                    BkSpace.xl,
+                    horizontal,
+                    100,
+                  ),
+                  children: twoColumns
+                      ? [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: _buildCalendar(
+                                  approvedEvents,
+                                ),
+                              ),
+                              const SizedBox(width: BkSpace.xxl),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    _buildSelectedDayEvents(
+                                      approvedEvents,
+                                    ),
+                                    _buildPendingEvents(
+                                      pendingEvents,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ]
+                      : [
+                          _buildCalendar(
+                            approvedEvents,
+                          ),
+                          _buildSelectedDayEvents(
+                            approvedEvents,
+                          ),
+                          _buildPendingEvents(
+                            pendingEvents,
+                          ),
+                        ],
+                );
+              },
             ),
           );
         },
+      ),
+          ),
+        ],
       ),
       floatingActionButton:
           FloatingActionButton(
