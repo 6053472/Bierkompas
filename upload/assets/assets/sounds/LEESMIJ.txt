@@ -1,10 +1,16 @@
-Geluidseffecten BierKompas (aan te leveren door Huub)
+Geluidseffecten BierKompas (aangeleverd door Huub, december 2026)
 
-Zet hier precies deze drie bestanden neer (kort, bij voorkeur < 1 seconde, mp3):
   chat_send.mp3     - bij het versturen van een chatbericht
+                      (bron: "chat bierglas inschenken.mp3")
   chat_receive.mp3  - bij een binnenkomend chatbericht terwijl de chat open is
+                      (zelfde bestand als chat_send.mp3)
   cheer.mp3         - bij een geslaagde proost
+                      (bron: "proost2 bierdopje.mp3")
 
-Ontbreekt een bestand, dan klinkt er niets en werkt de app gewoon.
-Na het toevoegen: nieuwe build maken (lib/shared/sound_effects.dart leest ze).
+Het chatgeluid duurt ongeveer 13 seconden; de app speelt bij een chatbericht
+alleen de eerste 2 seconden af met een korte fade-out (maxDuration in
+lib/shared/sound_effects.dart). Het proostgeluid (ca. 4 s) klinkt helemaal.
+
+Vervangen: zet een nieuw bestand met dezelfde naam neer en maak een nieuwe
+build. Ontbreekt een bestand, dan klinkt er niets en werkt de app gewoon.
 Gebruik alleen geluiden waarvan BierKompas de rechten heeft.
