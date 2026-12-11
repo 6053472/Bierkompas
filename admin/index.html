@@ -824,11 +824,11 @@
 
     <!-- Muziek panel -->
     <section id="panel-music" class="panel p-6 md:p-10 hidden fade-in">
-      <div class="max-w-4xl mx-auto">
+      <div class="max-w-6xl mx-auto">
         <div class="flex items-start justify-between flex-wrap gap-3 mb-2">
-          <div>
+          <div class="flex-1 min-w-[16rem]">
             <h2 class="font-display text-2xl text-on-surface mb-1">Muziek</h2>
-            <p class="text-on-surface-variant text-sm">Nummers voor "Brouwers Beats". Alle nummers in de app. Bewerk of verwijder ze hier, of voeg een nieuw nummer toe. (De vaste nummers verschijnen hier zodra supabase/setup_alles_in_een.sql is uitgevoerd.)</p>
+            <p class="text-on-surface-variant text-sm">Nummers die als "Brouwers Beats" in de app verschijnen. Bewerk of verwijder ze hier, of voeg een nieuw nummer toe.</p>
           </div>
           <button id="music-new-toggle" class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary font-label text-xs uppercase tracking-widest hover:opacity-90 transition-opacity shrink-0">
             <span class="material-symbols-outlined text-[18px]">add</span> Nieuw nummer
@@ -861,7 +861,7 @@
             <button id="music-new-save" class="px-5 py-2 rounded-lg bg-primary text-on-primary font-label text-xs uppercase tracking-widest hover:opacity-90 transition-opacity"><span id="music-new-save-label">Opslaan</span></button>
           </div>
         </div>
-        <div id="music-list" class="flex flex-col gap-2 mt-4"></div>
+        <div id="music-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>
       </div>
     </section>
 
@@ -3427,7 +3427,7 @@
     return row.cover_asset ? `../assets/${row.cover_asset}` : "";
   }
 
-  // Een eenvoudig "lijst met bewerk- en verwijderknop"-blok, gedeeld door muziek en boeken.
+  // Een eenvoudig "lijst met bewerk- en verwijderknop"-blok (gebruikt door boeken).
   function renderSimpleList(listEl, rows, table, reload, describe, emptyText, onEdit) {
     if (!rows.length) {
       listEl.innerHTML = `<p class="text-on-surface-variant text-sm py-6 text-center">${emptyText}</p>`;
@@ -3641,10 +3641,62 @@
       musicListEl.innerHTML = `<p class="text-error text-sm">Kon muziek niet laden: ${escapeHtml(error.message)}. Is supabase/setup_alles_in_een.sql al uitgevoerd?</p>`;
       return;
     }
-    renderSimpleList(musicListEl, data, "music_tracks", loadMusicAdmin,
-      (r) => ({ image: coverSrc(r), title: r.title, subtitle: `${r.artist}${r.builtin_key ? " · vast nummer" : ""}${r.audio_url && r.audio_rights_confirmed ? " · speelt af in de app" : r.audio_url ? " · audio zonder bevestigde rechten" : ""}` }),
-      "Nog geen nummers in de database. Voer supabase/setup_alles_in_een.sql uit om de vaste nummers hier te beheren.",
-      editMusic);
+    renderMusicCards(data || []);
+  }
+
+  // Muziek als kaarten, in dezelfde opbouw en vormgeving als Video's
+  // (SchuimKraag TV). Bewerken en verwijderen werken zoals voorheen.
+  function renderMusicCards(rows) {
+    if (!rows.length) {
+      musicListEl.innerHTML = '<p class="text-on-surface-variant text-sm py-6 text-center col-span-full">Nog geen nummers in de database. Voer supabase/setup_alles_in_een.sql uit om de vaste nummers hier te beheren.</p>';
+      return;
+    }
+    musicListEl.innerHTML = "";
+    rows.forEach((row) => {
+      const cover = coverSrc(row);
+      const playsInApp = !!(row.audio_url && row.audio_rights_confirmed);
+      const status = playsInApp
+        ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-primary/15 text-primary"><span class="material-symbols-outlined text-[14px]">play_circle</span>Speelt af in de app</span>'
+        : row.audio_url
+          ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-error-container/30 text-error"><span class="material-symbols-outlined text-[14px]">warning</span>Rechten niet bevestigd</span>'
+          : row.listen_url
+            ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">open_in_new</span>Luisterlink</span>'
+            : "";
+      const card = document.createElement("div");
+      card.className = "bg-surface-container rounded-xl border border-outline-variant/20 overflow-hidden fade-in";
+      card.innerHTML = `
+        ${cover
+          ? `<div class="relative w-full h-32 overflow-hidden bg-surface-container-low">
+               <img src="${escapeHtml(cover)}" class="absolute inset-0 w-full h-full object-cover scale-110 blur-md opacity-50" alt=""/>
+               <img src="${escapeHtml(cover)}" class="relative mx-auto h-full aspect-square object-cover shadow-lg" alt=""/>
+             </div>`
+          : '<div class="w-full h-32 bg-surface-container-low flex items-center justify-center"><span class="material-symbols-outlined text-on-surface-variant text-4xl">music_note</span></div>'}
+        <div class="p-3">
+          <p class="font-display text-base text-on-surface truncate">${escapeHtml(row.title)}</p>
+          <p class="text-on-surface-variant text-xs mb-2 truncate">${escapeHtml(row.artist)}${row.builtin_key ? " &middot; vast nummer" : ""}</p>
+          ${status ? `<div class="mb-2">${status}</div>` : ""}
+          <div class="flex gap-2">
+            <button class="edit-btn flex-1 px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-primary hover:border-primary/40 transition-colors text-xs flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">edit</span> Bewerken
+            </button>
+            <button class="delete-btn flex-1 px-3 py-2 rounded-lg border border-outline-variant/30 text-on-surface-variant hover:text-error hover:border-error/40 transition-colors text-xs flex items-center justify-center gap-1">
+              <span class="material-symbols-outlined text-[16px]">delete</span> Verwijderen
+            </button>
+          </div>
+        </div>`;
+
+      card.querySelector(".edit-btn").addEventListener("click", () => editMusic(row));
+      card.querySelector(".delete-btn").addEventListener("click", async () => {
+        if (!confirm(`"${row.title}" verwijderen?`)) return;
+        const { error } = await client.from("music_tracks").delete().eq("id", row.id);
+        if (error) {
+          alert(`Verwijderen mislukt: ${error.message}`);
+          return;
+        }
+        loadMusicAdmin();
+      });
+      musicListEl.appendChild(card);
+    });
   }
 
   // ---------- Boeken ----------

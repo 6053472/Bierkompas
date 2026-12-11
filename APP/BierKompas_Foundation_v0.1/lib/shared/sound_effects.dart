@@ -10,14 +10,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// werkt de app gewoon door. Gebruikers zetten geluid aan/uit in
 /// Instellingen ([enabled]).
 enum SoundEffect {
-  chatSend('sounds/chat_send.mp3'),
-  chatReceive('sounds/chat_receive.mp3'),
+  // Het chatgeluid (inschenken) duurt ruim 12 seconden; bij een chatbericht
+  // klinkt alleen het begin, met een korte fade-out.
+  chatSend('sounds/chat_send.mp3', maxDuration: Duration(seconds: 2)),
+  chatReceive('sounds/chat_receive.mp3', maxDuration: Duration(seconds: 2)),
   cheer('sounds/cheer.mp3');
 
-  const SoundEffect(this.asset);
+  const SoundEffect(this.asset, {this.maxDuration});
 
   /// Pad binnen assets/ (audioplayers zet er zelf "assets/" voor).
   final String asset;
+
+  /// Hoe lang het geluid maximaal klinkt (null = het hele bestand).
+  final Duration? maxDuration;
 }
 
 class SoundEffects {
@@ -28,6 +33,9 @@ class SoundEffects {
   static const _prefsKey = 'sound_effects_enabled';
 
   final Map<SoundEffect, AudioPlayer> _players = {};
+  // Telt per geluid hoe vaak het gestart is, zodat een fade-out van een
+  // eerdere keer een nieuw gestart geluid niet afkapt.
+  final Map<SoundEffect, int> _playCount = {};
   final Set<String> _recentEvents = <String>{};
   final List<String> _recentOrder = <String>[];
   Set<String>? _availableAssets;
@@ -89,9 +97,36 @@ class SoundEffects {
         return p;
       });
       await player.stop();
-      await player.play(AssetSource(effect.asset), volume: 0.8);
+      final run = (_playCount[effect] ?? 0) + 1;
+      _playCount[effect] = run;
+      await player.play(AssetSource(effect.asset), volume: _volume);
+      final maxDuration = effect.maxDuration;
+      if (maxDuration != null) _fadeOutAfter(effect, player, run, maxDuration);
     } catch (e) {
       debugPrint('Geluid ${effect.name} niet afgespeeld: $e');
+    }
+  }
+
+  static const double _volume = 0.8;
+  static const _fadeSteps = 5;
+  static const _fadeStep = Duration(milliseconds: 80);
+
+  /// Laat [effect] na [maxDuration] in ongeveer 0,4 seconde uitfaden en
+  /// stopt het dan. Doet niets meer als het geluid intussen opnieuw is
+  /// gestart of gestopt.
+  Future<void> _fadeOutAfter(SoundEffect effect, AudioPlayer player, int run, Duration maxDuration) async {
+    try {
+      await Future<void>.delayed(maxDuration - _fadeStep * _fadeSteps);
+      for (var step = _fadeSteps - 1; step >= 0; step--) {
+        if (_playCount[effect] != run) return;
+        await player.setVolume(_volume * step / _fadeSteps);
+        await Future<void>.delayed(_fadeStep);
+      }
+      if (_playCount[effect] != run) return;
+      await player.stop();
+      await player.setVolume(_volume);
+    } catch (_) {
+      // Een geluidje mag de app nooit hinderen.
     }
   }
 }
