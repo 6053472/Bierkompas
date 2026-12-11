@@ -17,6 +17,9 @@ class EventPin {
   final String? city;
   final String? description;
 
+  /// Afbeelding van het evenement (kolom image_asset, een URL), of null.
+  final String? imageUrl;
+
   /// Welke tickets er zijn (kolommen ticket_regular/_beer/_vip zijn
   /// ja/nee-velden, geen bedragen).
   final bool ticketRegular;
@@ -39,6 +42,7 @@ class EventPin {
     this.locationName,
     this.city,
     this.description,
+    this.imageUrl,
     this.ticketRegular = false,
     this.ticketBeer = false,
     this.ticketVip = false,
@@ -113,7 +117,12 @@ class EventMapService {
 
     final events = <EventPin>[];
     final toGeocode = <(Map<String, dynamic>, String)>[];
+    // Afgelopen evenementen horen niet op de kaart (ze blijven wel in de
+    // Agenda). Dat scheelt ook het opzoeken van hun adres.
+    final cutoff = DateTime.now().subtract(const Duration(hours: 12));
     for (final row in rows.cast<Map<String, dynamic>>()) {
+      final end = DateTime.tryParse(row['end_date'] as String? ?? '') ?? DateTime.tryParse(row['start_date'] as String? ?? '');
+      if (end != null && end.isBefore(cutoff)) continue;
       final lat = (row['latitude'] as num?)?.toDouble();
       final lon = (row['longitude'] as num?)?.toDouble();
       if (lat != null && lon != null) {
@@ -162,6 +171,7 @@ class EventMapService {
         locationName: row['location_name'] as String?,
         city: row['city'] as String?,
         description: row['description'] as String?,
+        imageUrl: _imageUrl(row['image_asset']),
         ticketRegular: row['ticket_regular'] == true,
         ticketBeer: row['ticket_beer'] == true,
         ticketVip: row['ticket_vip'] == true,
@@ -172,6 +182,11 @@ class EventMapService {
     } catch (_) {
       // Eén onvolledig evenement mag de andere pins niet tegenhouden.
     }
+  }
+
+  static String? _imageUrl(Object? value) {
+    final url = value?.toString().trim() ?? '';
+    return url.startsWith('http://') || url.startsWith('https://') ? url : null;
   }
 
   String? _buildAddress(Map<String, dynamic> row) {

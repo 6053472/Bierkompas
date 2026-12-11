@@ -21,6 +21,7 @@ import '../events/events_page.dart';
 import '../pairing/pairing_hub_page.dart';
 import '../videos/video_reel_page.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/sound_effects.dart';
 import '../../shared/ui/bk_tab_header.dart';
 import 'social_page.dart';
 import 'vinden_proeven_page.dart';
@@ -54,6 +55,7 @@ class _HomePageState extends State<HomePage> {
   String? _avatarUrl;
 
   RealtimeChannel? _cheersChannel;
+  RealtimeChannel? _messagesChannel;
   bool _showingCheer = false;
   Timer? _presenceTimer;
 
@@ -65,6 +67,7 @@ class _HomePageState extends State<HomePage> {
     _loadStreak();
     _checkPendingCheers();
     _subscribeToCheers();
+    _subscribeToIncomingMessages();
 
     _friendsService.touchPresence();
 
@@ -94,6 +97,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     _cheersChannel?.unsubscribe();
+    _messagesChannel?.unsubscribe();
     _presenceTimer?.cancel();
     super.dispose();
   }
@@ -132,6 +136,11 @@ class _HomePageState extends State<HomePage> {
 
     _showingCheer = true;
 
+    // Het proostgeluid klinkt alleen bij de ontvanger, als de proost echt in
+    // beeld komt. Het id voorkomt een dubbel geluid als dezelfde proost
+    // opnieuw wordt opgehaald.
+    SoundEffects.instance.play(SoundEffect.cheer, eventKey: '${cheer.id}');
+
     if (cheer.isReply) {
       await Navigator.of(context).push(
         MaterialPageRoute(
@@ -168,6 +177,33 @@ class _HomePageState extends State<HomePage> {
             value: user.id,
           ),
           callback: (_) => _checkPendingCheers(),
+        )
+        .subscribe();
+  }
+
+  /// Speelt het inschenkgeluid af bij een nieuw chatbericht voor mij, ook als
+  /// de chat zelf niet open is. Alleen de ontvanger hoort het; ChatPage
+  /// gebruikt hetzelfde bericht-id, dus samen klinkt het maar één keer.
+  void _subscribeToIncomingMessages() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+
+    _messagesChannel = Supabase.instance.client
+        .channel('incoming_messages_${user.id}')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.insert,
+          schema: 'public',
+          table: 'messages',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'receiver_id',
+            value: user.id,
+          ),
+          callback: (payload) {
+            final row = payload.newRecord;
+            if (row['id'] == null || row['sender_id'] == user.id) return;
+            SoundEffects.instance.play(SoundEffect.chatReceive, eventKey: '${row['id']}');
+          },
         )
         .subscribe();
   }

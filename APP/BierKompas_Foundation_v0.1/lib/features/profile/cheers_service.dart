@@ -1,7 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../shared/sound_effects.dart';
-
 class Cheer {
   final int id;
   final String senderId;
@@ -37,12 +35,12 @@ class CheersService {
 
   Future<void> sendCheer(String receiverId, {int? replyToId}) async {
     try {
+      // Geen geluid bij de verzender: het proostgeluid klinkt alleen bij de
+      // ontvanger, op het moment dat de proost getoond wordt (home_page.dart).
       await _client.rpc('send_cheer', params: {
         'p_receiver_id': receiverId,
         if (replyToId != null) 'p_reply_to_id': replyToId,
       });
-      // Pas na een geslaagde proost (alle plekken in de app gebruiken deze methode).
-      SoundEffects.instance.play(SoundEffect.cheer);
     } on PostgrestException catch (e) {
       throw CheersException(e.message);
     }

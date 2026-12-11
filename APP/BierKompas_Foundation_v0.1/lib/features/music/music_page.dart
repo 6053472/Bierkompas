@@ -17,9 +17,10 @@ const _outline = Color(0xFF3E312A);
 
 /// "Brouwers Beats": biernummers om te ontdekken (design:
 /// bierkompas paginas/biermuziek/brouwers_beats_de_ultieme_taplijst_nl).
-/// Nummers met een eigen audiobestand én bevestigde afspeelrechten spelen in
-/// de app af (MusicPlayerPage); de overige nummers linken zoals voorheen naar
-/// een luisterlink elders (geen Spotify-koppeling, geen Premium nodig).
+/// Nummers met een eigen audiobestand (bevestigde afspeelrechten) of een
+/// YouTube-luisterlink spelen in de app af in de speler, opgezet als
+/// SchuimKraag TV (MusicPlayerPage). De overige nummers linken zoals voorheen
+/// naar een luisterlink elders (geen Spotify-koppeling, geen Premium nodig).
 class MusicPage extends StatefulWidget {
   const MusicPage({super.key});
 
@@ -43,8 +44,8 @@ class _MusicPageState extends State<MusicPage> {
   }
 
   Future<void> _play(Song song) async {
-    if (song.playsInApp) {
-      final playlist = songs.where((s) => s.playsInApp).toList();
+    if (song.playsInPlayer) {
+      final playlist = songs.where((s) => s.playsInPlayer).toList();
       await Navigator.of(context).push(MaterialPageRoute(
         builder: (_) => MusicPlayerPage(playlist: playlist, initialIndex: playlist.indexOf(song)),
       ));
@@ -179,7 +180,7 @@ class _MusicPageState extends State<MusicPage> {
                     width: 52,
                     height: 52,
                     decoration: const BoxDecoration(color: _primary, shape: BoxShape.circle),
-                    child: Icon(song.playsInApp ? Icons.play_arrow : Icons.open_in_new, color: _onPrimary, size: song.playsInApp ? 30 : 24),
+                    child: Icon(song.playsInPlayer ? Icons.play_arrow : Icons.open_in_new, color: _onPrimary, size: song.playsInPlayer ? 30 : 24),
                   ),
                 ],
               ),
@@ -215,7 +216,7 @@ class _MusicPageState extends State<MusicPage> {
                   Text(song.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 2),
                   Text(song.artist, maxLines: 1, overflow: TextOverflow.ellipsis, style: GoogleFonts.inter(color: _onSurfaceVariant, fontSize: 12)),
-                  if (!song.playsInApp)
+                  if (!song.playsInPlayer)
                     Text('Beluisteren via externe link', maxLines: 1, style: GoogleFonts.inter(color: _onSurfaceVariant.withValues(alpha: 0.7), fontSize: 10)),
                 ],
               ),
@@ -224,7 +225,7 @@ class _MusicPageState extends State<MusicPage> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(color: _primary.withOpacity(0.15), shape: BoxShape.circle),
-              child: Icon(song.playsInApp ? Icons.play_arrow : Icons.open_in_new, color: _primary, size: song.playsInApp ? 20 : 17),
+              child: Icon(song.playsInPlayer ? Icons.play_arrow : Icons.open_in_new, color: _primary, size: song.playsInPlayer ? 20 : 17),
             ),
           ],
         ),

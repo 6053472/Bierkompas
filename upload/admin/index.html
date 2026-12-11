@@ -1175,11 +1175,12 @@
         </div>
         <div id="imports-list" class="flex flex-col gap-4"></div>
 
-        <!-- CSV-import (brouwerijen, evenementen, horeca) in de afgesproken kolomvolgorde -->
+        <!-- CSV-/Excel-import (brouwerijen, brouwerijen met proeflokaal, evenementen, horeca) in de afgesproken kolomvolgorde -->
         <div class="mt-10 mb-4">
-          <h2 class="font-display text-2xl text-on-surface mb-1">CSV-import</h2>
+          <h2 class="font-display text-2xl text-on-surface mb-1">CSV- en Excel-import</h2>
           <p class="text-on-surface-variant text-sm">
-            Upload een CSV-bestand in de afgesproken kolomvolgorde. Elke regel wordt eerst gecontroleerd en getoond;
+            Upload een CSV- of Excel-bestand (.xlsx) in de afgesproken kolomvolgorde. Begin het makkelijkst met het
+            voorbeeldbestand van de gekozen soort. Elke regel wordt eerst gecontroleerd en getoond;
             pas na jouw bevestiging worden alleen de goedgekeurde regels toegevoegd. Regels met fouten en dubbele regels
             worden niet geïmporteerd en staan met de reden in het overzicht.
           </p>
@@ -1189,11 +1190,16 @@
             <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">Soort gegevens</span>
               <select id="csv-type" class="fi">
                 <option value="breweries">Brouwerijen (10 kolommen)</option>
+                <option value="taprooms">Brouwerijen met proeflokaal (10 kolommen)</option>
                 <option value="events">Evenementen (10 kolommen)</option>
                 <option value="horeca">Horeca (11 kolommen)</option>
               </select></label>
-            <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">CSV-bestand</span>
-              <input id="csv-file" type="file" accept=".csv,text/csv" class="fi"/></label>
+            <label class="flex flex-col gap-1"><span class="text-xs text-on-surface-variant uppercase tracking-wide font-label">CSV- of Excel-bestand</span>
+              <input id="csv-file" type="file" accept=".csv,text/csv,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="fi"/></label>
+          </div>
+          <div class="flex items-center gap-3 flex-wrap">
+            <button id="csv-example-btn" type="button" class="px-4 py-2 rounded-lg border border-outline-variant/40 text-on-surface font-label text-xs uppercase tracking-widest hover:bg-surface-container-highest transition-colors">Voorbeeldbestand downloaden (CSV)</button>
+            <span class="text-xs text-on-surface-variant">Opent in Excel. Vul vanaf regel 2 in (de kopregel mag blijven staan) en sla op als "CSV UTF-8" of als Excel-werkmap (.xlsx).</span>
           </div>
           <details class="text-sm text-on-surface-variant">
             <summary class="cursor-pointer text-on-surface">Verwacht formaat en opslag per kolom</summary>
@@ -3646,6 +3652,18 @@
 
   // Muziek als kaarten, in dezelfde opbouw en vormgeving als Video's
   // (SchuimKraag TV). Bewerken en verwijderen werken zoals voorheen.
+  // Een YouTube-link (ook Shorts, youtu.be en YouTube Music) speelt de app
+  // zelf af in de Brouwers Beats-speler.
+  function isYoutubeUrl(url) {
+    if (!url) return false;
+    try {
+      const host = new URL(/^https?:\/\//i.test(url) ? url : `https://${url}`).hostname.toLowerCase();
+      return host === "youtu.be" || host === "youtube.com" || host.endsWith(".youtube.com");
+    } catch (_e) {
+      return false;
+    }
+  }
+
   function renderMusicCards(rows) {
     if (!rows.length) {
       musicListEl.innerHTML = '<p class="text-on-surface-variant text-sm py-6 text-center col-span-full">Nog geen nummers in de database. Voer supabase/setup_alles_in_een.sql uit om de vaste nummers hier te beheren.</p>';
@@ -3659,9 +3677,11 @@
         ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-primary/15 text-primary"><span class="material-symbols-outlined text-[14px]">play_circle</span>Speelt af in de app</span>'
         : row.audio_url
           ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-error-container/30 text-error"><span class="material-symbols-outlined text-[14px]">warning</span>Rechten niet bevestigd</span>'
-          : row.listen_url
-            ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">open_in_new</span>Luisterlink</span>'
-            : "";
+          : isYoutubeUrl(row.listen_url)
+            ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-primary/15 text-primary"><span class="material-symbols-outlined text-[14px]">smart_display</span>Speelt af in de app (YouTube)</span>'
+            : row.listen_url
+              ? '<span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant"><span class="material-symbols-outlined text-[14px]">open_in_new</span>Luisterlink (opent buiten de app)</span>'
+              : "";
       const card = document.createElement("div");
       card.className = "bg-surface-container rounded-xl border border-outline-variant/20 overflow-hidden fade-in";
       card.innerHTML = `
@@ -5036,7 +5056,7 @@
     imp.refresh();
   }
 
-  // ---------- CSV-import (brouwerijen, evenementen, horeca) ----------
+  // ---------- CSV-/Excel-import (brouwerijen, brouwerijen met proeflokaal, evenementen, horeca) ----------
   // Afgesproken kolomvolgorde (fase 2). Er wordt niets geraden: een waarde die
   // niet aan het gedocumenteerde formaat voldoet, geeft een fout op die regel.
   // Alleen regels zonder fouten en zonder dubbel worden na bevestiging
@@ -5057,6 +5077,26 @@
         ["Website", "facts: regel \"Website: ...\" (optioneel)"],
         ["URL plaatje", "image_url (optioneel)"],
         ["Openingstijden", "facts: regel \"Openingstijden: ...\" (optioneel)"],
+        ["Info", "about (optioneel)"],
+      ],
+    },
+    // Zelfde tabel en kolommen als brouwerijen; elke regel krijgt het label
+    // PROEFLOKAAL. Kolom 6 mag "ja" of leeg zijn; "nee" hoort in het type
+    // "Brouwerijen" en geeft hier een fout.
+    taprooms: {
+      title: "Brouwerijen met proeflokaal",
+      table: "breweries",
+      columns: ["Brouwerijnaam", "Straat en nr", "Postcode-plaats", "Land", "Latitude en longitude", "Ja/nee proeflokaal-restaurant", "Website", "URL plaatje", "Openingstijden", "Info"],
+      storage: [
+        ["Brouwerijnaam", "title (verplicht)"],
+        ["Straat en nr", "facts: regel \"Adres: Straat nr, Postcode Plaats\" (verplicht)"],
+        ["Postcode-plaats", "location = plaats; postcode in de adresregel van facts (verplicht)"],
+        ["Land", "tags: NEDERLAND of BELGIË (verplicht)"],
+        ["Latitude en longitude", "latitude en longitude (verplicht)"],
+        ["Ja/nee proeflokaal-restaurant", "tags: altijd PROEFLOKAAL (\"ja\" of leeg; \"nee\" is een fout, gebruik dan het type Brouwerijen)"],
+        ["Website", "facts: regel \"Website: ...\" (optioneel)"],
+        ["URL plaatje", "image_url (optioneel)"],
+        ["Openingstijden", "facts: regel \"Openingstijden: ...\" (aanbevolen: openingstijden van het proeflokaal)"],
         ["Info", "about (optioneel)"],
       ],
     },
@@ -5097,7 +5137,7 @@
     },
   };
   const CSV_GENERAL_RULES = [
-    "Bestand: CSV opgeslagen als UTF-8 (in Excel: \"CSV UTF-8 (door komma's gescheiden)\"). Andere tekencoderingen worden geweigerd.",
+    "Bestand: CSV opgeslagen als UTF-8 (in Excel: \"CSV UTF-8 (door komma's gescheiden)\") of een Excel-werkmap (.xlsx). Bij Excel wordt alleen het eerste werkblad gelezen, met de waarden zoals ze in de cellen te zien zijn. Andere tekencoderingen worden geweigerd.",
     "Scheidingsteken: puntkomma (;), komma (,) of tab, automatisch herkend aan de eerste regel. Een waarde met het scheidingsteken erin staat tussen dubbele aanhalingstekens (\"...\").",
     "Kopregel: optioneel. De eerste regel geldt alleen als kopregel als alle kolomnamen overeenkomen met de afgesproken namen (hoofdletters en leestekens maken niet uit).",
     "Elke regel heeft precies het afgesproken aantal kolommen, in deze volgorde. Lege kolommen aan het eind (van Excel) worden genegeerd; helemaal lege regels ook (dat wordt gemeld).",
@@ -5375,9 +5415,15 @@
     row.place = city || col(2);
     const address = streetParts && postal && !postal.error ? `${streetParts.street} ${streetParts.number}, ${postal.postal} ${postal.city}` : "";
 
-    if (typeKey === "breweries") {
-      const taproom = csvYesNo(col(5));
-      if (taproom === null) errors.push(`${def.columns[5]} "${col(5)}" moet "ja" of "nee" zijn.`);
+    if (typeKey === "breweries" || typeKey === "taprooms") {
+      let taproom;
+      if (typeKey === "taprooms") {
+        taproom = col(5) === "" || csvYesNo(col(5)) === true ? true : null;
+        if (taproom === null) errors.push(`${def.columns[5]} "${col(5)}": bij "Brouwerijen met proeflokaal" moet dit "ja" of leeg zijn. Zonder proeflokaal: kies het type "Brouwerijen".`);
+      } else {
+        taproom = csvYesNo(col(5));
+        if (taproom === null) errors.push(`${def.columns[5]} "${col(5)}" moet "ja" of "nee" zijn.`);
+      }
       if (errors.length) return row;
       row.values = {
         title: name,
@@ -5465,7 +5511,7 @@
 
   // Sleutels van wat al in de database staat (naam + plaats, bij evenementen ook de begindag).
   async function csvExistingKeys(typeKey) {
-    if (typeKey === "breweries") {
+    if (typeKey === "breweries" || typeKey === "taprooms") {
       const rows = await csvFetchAll("breweries", "id,title,location");
       return { keys: new Set(rows.map((r) => `${csvSlug(r.title)}|${csvSlug(r.location)}`)) };
     }
@@ -5508,6 +5554,12 @@
     const records = csvParseRecords(text, delimiter);
     const notes = [];
     if (!sure) notes.push(`De eerste regel heeft met geen enkel scheidingsteken ${def.columns.length} kolommen (gevonden: ${found}). Gelezen met "${delimiter === "\t" ? "tab" : delimiter}".`);
+    return csvAnalyzeRecords(typeKey, records, notes, delimiter);
+  }
+
+  // Gemeenschappelijk deel voor CSV en Excel: records = [{ line, cells }].
+  async function csvAnalyzeRecords(typeKey, records, notes, delimiter) {
+    const def = CSV_TYPES[typeKey];
     const emptyLines = [];
     let dataRecords = records.filter((r) => {
       if (r.cells.every((c) => c === "")) { emptyLines.push(r.line); return false; }
@@ -5545,9 +5597,78 @@
       <p>Voorbeeldregel: <code class="text-on-surface break-all">${escapeHtml(csvExampleLine(csvTypeSelect.value))}</code></p>`;
   }
   function csvExampleLine(typeKey) {
-    if (typeKey === "breweries") return 'Brouwerij Voorbeeld;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;ja;www.voorbeeld.nl;https://www.voorbeeld.nl/foto.jpg;Do-zo 14:00-22:00;Korte beschrijving';
+    if (typeKey === "breweries") return 'Brouwerij Voorbeeld;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;nee;www.voorbeeld.nl;https://www.voorbeeld.nl/foto.jpg;;Korte beschrijving';
+    if (typeKey === "taprooms") return 'Brouwerij Voorbeeld met Proeflokaal;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;ja;www.voorbeeld.nl;https://www.voorbeeld.nl/foto.jpg;Do-zo 14:00-22:00;Korte beschrijving';
     if (typeKey === "horeca") return 'Café Voorbeeld;Kolksteeg 3;1012 AB Amsterdam;NL;52.3762, 4.8942;nee;www.voorbeeld.nl;;Dagelijks 12:00-01:00;Speciaalbiercafé;18';
     return 'Bokbierfeest Voorbeeld;Grote Markt 1;1000 Brussel;BE;50.8467, 4.3525;Festival;www.voorbeeld.be;;14-03-2027 13:00-18:00;Korte beschrijving van het evenement';
+  }
+
+  // Voorbeeldbestand: kopregel + voorbeeldregel, puntkomma, UTF-8 met BOM
+  // (zodat Excel de é/ë goed toont). De kopregel wordt bij het inlezen
+  // herkend en overgeslagen.
+  function csvExampleFile(typeKey) {
+    const def = CSV_TYPES[typeKey];
+    const quote = (c) => (/[;"\r\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c);
+    return "\uFEFF" + [def.columns.map(quote).join(";"), csvExampleLine(typeKey)].join("\r\n") + "\r\n";
+  }
+  function csvDownloadExample() {
+    const typeKey = csvTypeSelect.value;
+    const names = { breweries: "brouwerijen", taprooms: "brouwerijen-met-proeflokaal", events: "evenementen", horeca: "horeca" };
+    const blob = new Blob([csvExampleFile(typeKey)], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `voorbeeld-${names[typeKey] || typeKey}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Excel (.xlsx): SheetJS wordt pas geladen als iemand een Excel-bestand
+  // kiest. Vaste versie met integriteitscontrole (SRI).
+  const CSV_XLSX_SRC = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+  const CSV_XLSX_SRI = "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT";
+  let csvXlsxPromise = null;
+  function csvLoadXlsx() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (!csvXlsxPromise) {
+      csvXlsxPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = CSV_XLSX_SRC;
+        s.integrity = CSV_XLSX_SRI;
+        s.crossOrigin = "anonymous";
+        s.onload = () => (window.XLSX ? resolve(window.XLSX) : reject(new Error("Excel-lezer niet beschikbaar.")));
+        s.onerror = () => { csvXlsxPromise = null; reject(new Error("De Excel-lezer kon niet geladen worden. Controleer de internetverbinding, of sla het bestand op als \"CSV UTF-8\" en upload dat.")); };
+        document.head.appendChild(s);
+      });
+    }
+    return csvXlsxPromise;
+  }
+  function csvIsXlsx(file) {
+    return /\.xlsx$/i.test(file.name) || file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  }
+  // Eerste werkblad -> records met het echte Excel-rijnummer. Waarden zoals
+  // ze in de cel te zien zijn (raw: false), dus 18 blijft "18".
+  function csvXlsxRecords(XLSX, buffer) {
+    const bytes = new Uint8Array(buffer);
+    const badFile = "Het Excel-bestand kon niet gelezen worden. Sla het opnieuw op als Excel-werkmap (.xlsx) of als \"CSV UTF-8\".";
+    // Een .xlsx is altijd een zip-bestand (begint met \"PK\").
+    if (bytes.length < 4 || bytes[0] !== 0x50 || bytes[1] !== 0x4b) throw new Error(badFile);
+    let wb;
+    try {
+      wb = XLSX.read(bytes, { type: "array" });
+    } catch (_e) {
+      throw new Error(badFile);
+    }
+    const sheetName = wb.SheetNames[0];
+    const sheet = sheetName ? wb.Sheets[sheetName] : null;
+    if (!sheet || !sheet["!ref"]) throw new Error("Het eerste werkblad is leeg.");
+    const firstRow = XLSX.utils.decode_range(sheet["!ref"]).s.r;
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "", blankrows: true });
+    const records = rows.map((cells, i) => ({ line: firstRow + i + 1, cells: cells.map((c) => String(c ?? "").trim()) }));
+    const notes = wb.SheetNames.length > 1 ? [`Alleen het eerste werkblad ("${sheetName}") is gelezen.`] : [];
+    return { records, notes };
   }
 
   function csvResetPreview() {
@@ -5606,13 +5727,25 @@
     csvStatusEl.textContent = "";
     try {
       const buffer = await file.arrayBuffer();
-      const text = csvDecode(buffer);
-      if (!text.trim()) throw new Error("Het bestand is leeg.");
-      const result = await csvAnalyze(typeKey, text);
+      let result;
+      if (csvIsXlsx(file)) {
+        csvStatusEl.textContent = "Excel-bestand lezen...";
+        const XLSX = await csvLoadXlsx();
+        const { records, notes } = csvXlsxRecords(XLSX, buffer);
+        csvStatusEl.textContent = "";
+        if (!records.some((r) => r.cells.some((c) => c !== ""))) throw new Error("Het bestand is leeg.");
+        result = await csvAnalyzeRecords(typeKey, records, notes, "xlsx");
+      } else {
+        if (/\.xls$/i.test(file.name)) throw new Error("Oude Excel-bestanden (.xls) worden niet ondersteund. Sla op als Excel-werkmap (.xlsx) of als \"CSV UTF-8\".");
+        const text = csvDecode(buffer);
+        if (!text.trim()) throw new Error("Het bestand is leeg.");
+        result = await csvAnalyze(typeKey, text);
+      }
       if (!result.rows.length) throw new Error("Het bestand bevat geen gegevensregels.");
       csvState = { ...result, fileName: file.name };
       csvRenderPreview();
     } catch (e) {
+      csvStatusEl.textContent = "";
       csvErrorEl.textContent = e.message;
       csvErrorEl.classList.remove("hidden");
     }
@@ -5663,7 +5796,7 @@
       for (let i = 0; i < todo.length; i += BATCH) {
         csvStatusEl.textContent = `Bezig... ${Math.min(i + BATCH, todo.length)} van ${todo.length}`;
         const chunk = todo.slice(i, i + BATCH);
-        if (typeKey === "breweries") {
+        if (def.table === "breweries") {
           // id heeft geen automatische waarde: volgende vrije nummers nemen
           // (zelfde aanpak als "Nieuwe brouwerij").
           const { data: top, error: topError } = await client.from("breweries").select("id").order("id", { ascending: false }).limit(1);
@@ -5688,7 +5821,7 @@
         (notImported.length ? `<br>Niet geïmporteerd (${notImported.length}): ${notImported.map((r) => `regel ${r.line}${r.name ? ` (${escapeHtml(r.name)})` : ""}: ${escapeHtml(r.errors[r.errors.length - 1] || r.status)}`).join("<br>")}` : "");
       csvResultEl.classList.remove("hidden");
       if (typeKey === "events" && typeof loadPublishedEvents === "function") loadPublishedEvents();
-      if (typeKey === "breweries" && typeof loadFixedBreweries === "function") loadFixedBreweries();
+      if (def.table === "breweries" && typeof loadFixedBreweries === "function") loadFixedBreweries();
       if (typeKey === "horeca" && typeof loadLocationsAdmin === "function") loadLocationsAdmin();
     } catch (e) {
       csvStatusEl.textContent = "";
@@ -5721,6 +5854,7 @@
   });
   csvFileInput.addEventListener("change", csvHandleFile);
   csvImportBtn.addEventListener("click", csvRunImport);
+  document.getElementById("csv-example-btn").addEventListener("click", csvDownloadExample);
   csvRenderFormat();
 
   // ---------- Statistieken ----------

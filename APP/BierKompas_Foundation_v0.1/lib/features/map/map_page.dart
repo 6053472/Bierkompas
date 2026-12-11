@@ -181,10 +181,14 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   int? _selectedHorecaIndex;
   AnimationController? _mapAnimController;
 
-  // Compacte preview boven een brouwerij- of horecamarker (een [Brewery] of
-  // [HorecaVenue]). Computer: bij hover. Telefoon: na de eerste tik; de
-  // tweede tik (of een tik op de preview) opent het volledige detailvenster.
+  // Compact informatievenster bij een brouwerij-, horeca- of evenementpin
+  // (een [Brewery], [HorecaVenue] of [EventPin]). Computer: zwevend boven de
+  // pin bij hover. Telefoon: na de eerste tik als kaartje onderaan het scherm
+  // (zoals Google Maps); de tweede tik op dezelfde pin, of "Details", opent
+  // het volledige detailvenster.
   Object? _previewItem;
+  // True = het kaartje staat onderaan (na een tik), false = zwevend (hover).
+  bool _previewAtBottom = false;
   Timer? _previewHideTimer;
   // Soort aanwijzer van de laatste tik op een marker (muis of touch).
   PointerDeviceKind? _lastMarkerPointerKind;
@@ -460,10 +464,16 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   // MARKER-PREVIEW (brouwerijen en horeca)
   // ============================================================
 
-  void _showMarkerPreview(Object item) {
+  void _showMarkerPreview(Object item, {bool atBottom = false}) {
     _previewHideTimer?.cancel();
-    if (identical(_previewItem, item)) return;
-    setState(() => _previewItem = item);
+    if (identical(_previewItem, item) && _previewAtBottom == atBottom) return;
+    // Een kaartje onderaan (na een tik) blijft staan als de muis over een
+    // andere pin gaat; dan geen zwevend venster eroverheen.
+    if (!atBottom && _previewItem != null && _previewAtBottom) return;
+    setState(() {
+      _previewItem = item;
+      _previewAtBottom = atBottom;
+    });
   }
 
   void _hideMarkerPreview() {
@@ -475,6 +485,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   // Korte vertraging bij het verlaten van marker of preview, zodat de muis
   // van de marker naar de preview kan zonder dat die verdwijnt.
   void _scheduleMarkerPreviewHide() {
+    if (_previewAtBottom) return;
     _previewHideTimer?.cancel();
     _previewHideTimer = Timer(const Duration(milliseconds: 250), () {
       if (mounted) _hideMarkerPreview();
@@ -493,7 +504,7 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       return;
     }
     _selectBrewery(index);
-    _showMarkerPreview(brewery);
+    _showMarkerPreview(brewery, atBottom: true);
   }
 
   void _onHorecaMarkerTap(int index, HorecaVenue venue) {
@@ -504,7 +515,19 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       return;
     }
     _selectHoreca(index);
-    _showMarkerPreview(venue);
+    _showMarkerPreview(venue, atBottom: true);
+  }
+
+  void _onEventMarkerTap(EventPin event) {
+    // Muis, of tweede tik op dezelfde pin: direct naar de details (Agenda).
+    if (_lastMarkerTapWasMouse || identical(_previewItem, event)) {
+      _hideMarkerPreview();
+      _openEventDetail(event);
+      return;
+    }
+    _deselectBrewery();
+    _deselectHoreca();
+    _showMarkerPreview(event, atBottom: true);
   }
 
   void _openPreviewDetail(Object item) {
@@ -517,6 +540,8 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
       final index = _horecaResults.indexWhere((r) => identical(r.venue, item));
       if (index >= 0) _selectHoreca(index, zoomIn: true);
       _openHorecaDetail(item);
+    } else if (item is EventPin) {
+      _openEventDetail(item);
     }
   }
 
@@ -540,60 +565,106 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
     );
   }
 
-  // De preview als extra marker boven het punt, zodat hij met de kaart
-  // meebeweegt. Alleen zolang het item nog in de zichtbare resultaten staat
-  // (na zoeken, filteren of van tab wisselen verdwijnt een oude preview).
+  // Inhoud van het informatievenster voor een pin. Null als het item niet
+  // (meer) in de zichtbare resultaten staat: na zoeken, filteren of van tab
+  // wisselen verdwijnt een oud venster.
+  ({LatLng point, String title, String subtitle, String info, Widget image, String detailsLabel})? _previewContent(Object item) {
+    final tab = _activeTab;
+    Widget networkImage(String url, String emoji) => Image.network(
+          url,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => Center(child: Text(emoji, style: const TextStyle(fontSize: 22))),
+        );
+    String shortInfo(String text) => text.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+    if (item is Brewery) {
+      if (tab != _MapTab.all && tab != _MapTab.breweries) return null;
+      if (!_results.any((r) => identical(r.brewery, item))) return null;
+      final taproom = item.tags.contains('PROEFLOKAAL');
+      return (
+        point: LatLng(item.latitude, item.longitude),
+        title: item.title,
+        subtitle: [taproom ? 'Brouwerij met proeflokaal' : 'Brouwerij', if (item.location.isNotEmpty) item.location].join(' · '),
+        info: shortInfo(item.about),
+        image: item.imageUrl != null
+            ? networkImage(item.imageUrl!, '\u{1F37A}')
+            : item.logoUrl != null
+                ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
+                : const Center(child: Text('\u{1F37A}', style: TextStyle(fontSize: 22))),
+        detailsLabel: 'Details',
+      );
+    }
+    if (item is HorecaVenue) {
+      if (tab != _MapTab.all && tab != _MapTab.horeca) return null;
+      if (!_horecaResults.any((r) => identical(r.venue, item))) return null;
+      return (
+        point: LatLng(item.latitude, item.longitude),
+        title: item.title,
+        subtitle: ['Horeca', if (item.location.isNotEmpty) item.location].join(' · '),
+        info: shortInfo(item.about),
+        image: item.imageUrl != null
+            ? networkImage(item.imageUrl!, '\u{1F37D}\u{FE0F}')
+            : item.logoUrl != null
+                ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
+                : const Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 22))),
+        detailsLabel: 'Details',
+      );
+    }
+    if (item is EventPin) {
+      if (tab != _MapTab.all && tab != _MapTab.events) return null;
+      if (!_visibleEvents.any((e) => identical(e, item))) return null;
+      // Events met alleen een datum staan als 00:00 UTC in de database; dan
+      // geen (verschoven) tijd tonen.
+      final utc = item.startDate.toUtc();
+      final dateOnly = utc.hour == 0 && utc.minute == 0;
+      final date = dateOnly ? utc : item.startDate.toLocal();
+      const months = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+      final time = dateOnly ? '00:00' : '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
+      final place = (item.city?.isNotEmpty ?? false) ? item.city! : (item.locationName ?? '');
+      return (
+        point: LatLng(item.latitude, item.longitude),
+        title: item.name,
+        subtitle: ['${date.day} ${months[date.month - 1]} ${date.year}${time == '00:00' ? '' : ' · $time'}', if (place.isNotEmpty) place].join(' · '),
+        info: shortInfo([item.eventType, if (item.description?.isNotEmpty ?? false) item.description!].join(' · ')),
+        image: item.imageUrl != null
+            ? networkImage(item.imageUrl!, '\u{1F4C5}')
+            : Center(child: Icon(_iconForEventType(item.eventType), color: const Color(0xFFD4B28C), size: 26)),
+        detailsLabel: widget.onOpenEvent != null ? 'Bekijk in Agenda' : 'Details',
+      );
+    }
+    return null;
+  }
+
+  Widget _previewCard(Object item, ({LatLng point, String title, String subtitle, String info, Widget image, String detailsLabel}) content,
+      {VoidCallback? onClose}) {
+    return MarkerPreviewCard(
+      title: content.title,
+      subtitle: content.subtitle,
+      info: content.info,
+      image: content.image,
+      detailsLabel: content.detailsLabel,
+      onNavigate: () => openRoute(latitude: content.point.latitude, longitude: content.point.longitude),
+      onDetails: () => _openPreviewDetail(item),
+      onClose: onClose,
+    );
+  }
+
+  // Het zwevende venster (hover) als extra marker boven het punt, zodat het
+  // met de kaart meebeweegt.
   List<Marker> _previewMarkers() {
     final item = _previewItem;
-    if (item == null) return const [];
-    final tab = _activeTab;
-
-    late final LatLng point;
-    late final String title;
-    late final String subtitle;
-    late final Widget image;
-    if (item is Brewery) {
-      if (tab != _MapTab.all && tab != _MapTab.breweries) return const [];
-      if (!_results.any((r) => identical(r.brewery, item))) return const [];
-      point = LatLng(item.latitude, item.longitude);
-      title = item.title;
-      subtitle = item.location;
-      image = item.imageUrl != null
-          ? Image.network(
-              item.imageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Center(child: Text('\u{1F37A}', style: TextStyle(fontSize: 22))),
-            )
-          : item.logoUrl != null
-              ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
-              : const Center(child: Text('\u{1F37A}', style: TextStyle(fontSize: 22)));
-    } else if (item is HorecaVenue) {
-      if (tab != _MapTab.all && tab != _MapTab.horeca) return const [];
-      if (!_horecaResults.any((r) => identical(r.venue, item))) return const [];
-      point = LatLng(item.latitude, item.longitude);
-      title = item.title;
-      subtitle = item.location;
-      image = item.imageUrl != null
-          ? Image.network(
-              item.imageUrl!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 22))),
-            )
-          : item.logoUrl != null
-              ? _BreweryLogo(url: item.logoUrl!, emojiSize: 22)
-              : const Center(child: Text('\u{1F37D}\u{FE0F}', style: TextStyle(fontSize: 22)));
-    } else {
-      return const [];
-    }
+    if (item == null || _previewAtBottom) return const [];
+    final content = _previewContent(item);
+    if (content == null) return const [];
 
     return [
       Marker(
-        point: point,
-        width: MarkerPreviewCard.width,
-        height: MarkerPreviewCard.height + MarkerPreviewCard.gapAbovePoint,
+        point: content.point,
+        width: MarkerPreviewCard.floatingWidth,
+        height: MarkerPreviewCard.floatingHeight + MarkerPreviewCard.gapAbovePoint,
         alignment: Alignment.topCenter,
-        // Alleen de kaart zelf vangt muis/tik; de ruimte eronder (boven de pin)
-        // blijft doorlaatbaar, zodat de pin zelf aanklikbaar blijft.
+        // Alleen het venster zelf vangt muis/tik; de ruimte eronder (boven de
+        // pin) blijft doorlaatbaar, zodat de pin zelf aanklikbaar blijft.
         child: Align(
           alignment: Alignment.topCenter,
           child: MouseRegion(
@@ -604,20 +675,35 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
             onExit: (event) {
               if (event.kind == PointerDeviceKind.mouse) _scheduleMarkerPreviewHide();
             },
-            child: MarkerPreviewCard(
-              title: title,
-              subtitle: subtitle,
-              image: image,
-              hint: _lastMarkerTapWasMouse ? 'Klik voor details' : 'Tik voor details',
-              titleStyle: GoogleFonts.playfairDisplay(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
-              subtitleStyle: GoogleFonts.inter(color: const Color(0xFF9E8A7D), fontSize: 12),
-              hintStyle: GoogleFonts.inter(color: const Color(0xFFD4B28C), fontSize: 11, fontWeight: FontWeight.w600),
-              onTap: () => _openPreviewDetail(item),
-            ),
+            child: _previewCard(item, content),
           ),
         ),
       ),
     ];
+  }
+
+  // Het kaartje onderaan het scherm na een tik op een pin (telefoon), zoals
+  // in Google Maps.
+  Widget? _buildBottomPreview() {
+    final item = _previewItem;
+    if (item == null || !_previewAtBottom) return null;
+    final content = _previewContent(item);
+    if (content == null) return null;
+    return Positioned(
+      left: 12,
+      right: 12,
+      // Boven de bronvermelding van OpenStreetMap.
+      bottom: 30,
+      child: SafeArea(
+        top: false,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: _previewCard(item, content, onClose: _hideMarkerPreview),
+          ),
+        ),
+      ),
+    );
   }
 
   // ============================================================
@@ -1248,6 +1334,9 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
               ],
             ),
           ),
+
+          // Kaartje onderaan na een tik op een pin (app/mobiel).
+          ...[_buildBottomPreview()].whereType<Widget>(),
         ],
       ),
       floatingActionButton: _buildFab(),
@@ -1255,6 +1344,8 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
   }
 
   Widget? _buildFab() {
+    // Het kaartje onderaan neemt die plek in; anders valt de knop eroverheen.
+    if (_previewAtBottom && _previewItem != null && _previewContent(_previewItem!) != null) return null;
     switch (_activeTab) {
       case _MapTab.breweries:
         return FloatingActionButton.extended(
@@ -1451,17 +1542,22 @@ class _MapPageState extends State<MapPage> with TickerProviderStateMixin {
           for (final event in _visibleEvents)
             Marker(
               point: LatLng(event.latitude, event.longitude),
-              width: 36,
-              height: 36,
-              child: GestureDetector(
-                onTap: () => _openEventDetail(event),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD4B28C),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF2C221C), width: 2),
+              width: identical(_previewItem, event) && _previewAtBottom ? 46 : 36,
+              height: identical(_previewItem, event) && _previewAtBottom ? 46 : 36,
+              child: _previewableMarker(
+                item: event,
+                child: GestureDetector(
+                  onTap: () => _onEventMarkerTap(event),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: identical(_previewItem, event) && _previewAtBottom
+                          ? const Color(0xFFEFE6DD)
+                          : const Color(0xFFD4B28C),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF2C221C), width: 2),
+                    ),
+                    child: Icon(_iconForEventType(event.eventType), color: const Color(0xFF2C221C), size: 16),
                   ),
-                  child: Icon(_iconForEventType(event.eventType), color: const Color(0xFF2C221C), size: 16),
                 ),
               ),
             ),

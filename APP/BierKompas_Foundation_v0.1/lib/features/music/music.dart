@@ -1,3 +1,5 @@
+import 'package:youtube_player_iframe/youtube_player_iframe.dart' show YoutubePlayerController;
+
 /// Een biernummer uit "Brouwers Beats" (covers: assets/music/). Geen
 /// Spotify-koppeling (vereist Premium voor zowel app als luisteraar) -- in
 /// plaats daarvan een link om het nummer elders te beluisteren.
@@ -34,6 +36,21 @@ class Song {
   });
 
   bool get playsInApp => audioRightsConfirmed && (audioUrl?.trim().isNotEmpty ?? false);
+
+  /// Video-id als de luisterlink van de beheerder een YouTube-link is
+  /// (watch, shorts, youtu.be of YouTube Music). Zo'n nummer speelt in de app
+  /// af met de officiële YouTube-speler, net als de video's in SchuimKraag TV.
+  String? get youtubeId {
+    final link = customListenUrl?.trim() ?? '';
+    if (link.isEmpty) return null;
+    var normalized = link.contains('://') ? link : 'https://$link';
+    if (normalized.startsWith('http://')) normalized = 'https://${normalized.substring(7)}';
+    return YoutubePlayerController.convertUrlToId(normalized);
+  }
+
+  /// Speelt dit nummer in de Brouwers Beats-speler af: met een eigen
+  /// audiobestand (bevestigde rechten) of via een YouTube-luisterlink.
+  bool get playsInPlayer => playsInApp || youtubeId != null;
 
   /// Link om het nummer te beluisteren: de ingestelde link van de beheerder,
   /// anders een zoeklink op YouTube, zodat iedereen het kan afspelen zonder

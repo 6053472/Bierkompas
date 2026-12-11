@@ -88,8 +88,9 @@ class _ChatPageState extends State<ChatPage> {
             final message = ChatMessage.fromRow(row);
             if (!mounted) return;
             setState(() => _messages = [...?_messages, message]);
-            // Alleen zolang deze chat open is (het kanaal wordt bij sluiten
-            // opgeruimd); het bericht-id voorkomt een dubbel geluid.
+            // Alleen de ontvanger hoort het inschenkgeluid. HomePage luistert
+            // ook (voor als deze chat niet open is); het bericht-id zorgt dat
+            // het geluid maar één keer klinkt.
             SoundEffects.instance.play(SoundEffect.chatReceive, eventKey: '${row['id']}');
             _chatService.markRead(widget.friend.id);
             _scrollToBottom();
@@ -123,7 +124,6 @@ class _ChatPageState extends State<ChatPage> {
         type: type,
         metadata: metadata,
       );
-      SoundEffects.instance.play(SoundEffect.chatSend);
       _textController.clear();
       await _loadMessages();
     } on ChatException catch (e) {
@@ -305,7 +305,6 @@ class _ChatPageState extends State<ChatPage> {
         type: MessageType.image,
         metadata: {'image_url': url},
       );
-      SoundEffects.instance.play(SoundEffect.chatSend);
       await _loadMessages();
     } on ChatException catch (e) {
       if (!mounted) return;

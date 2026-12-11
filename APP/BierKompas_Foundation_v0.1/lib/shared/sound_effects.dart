@@ -10,9 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// werkt de app gewoon door. Gebruikers zetten geluid aan/uit in
 /// Instellingen ([enabled]).
 enum SoundEffect {
-  // Het chatgeluid (inschenken) duurt ruim 12 seconden; bij een chatbericht
-  // klinkt alleen het begin, met een korte fade-out.
-  chatSend('sounds/chat_send.mp3', maxDuration: Duration(seconds: 2)),
+  // Alleen de ontvanger hoort een geluid (zie home_page.dart en
+  // chat_page.dart). Het chatgeluid (inschenken) duurt ruim 12 seconden; bij
+  // een chatbericht klinkt alleen het begin, met een korte fade-out.
   chatReceive('sounds/chat_receive.mp3', maxDuration: Duration(seconds: 2)),
   cheer('sounds/cheer.mp3');
 
