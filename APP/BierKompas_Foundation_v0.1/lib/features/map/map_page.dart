@@ -2257,6 +2257,9 @@ void _shareLocation(BuildContext context, {required String name, required String
       sheetContext,
       context: context,
       body: '\u{1F4CD} $name$where. Zullen we hier een keer samen heen gaan?',
+      // Alleen zodat de ontvanger het deelgeluid hoort; de chat toont bij
+      // een tekstbericht geen metadata.
+      metadata: const {'shared': 'location'},
     ),
   );
 }

@@ -7,7 +7,10 @@ import 'auth_service.dart';
 class ConsentPage extends StatefulWidget {
   final AppUser user;
 
-  const ConsentPage({super.key, required this.user});
+  /// Alleen voor tests: sla de controle op een eerder akkoord over.
+  final bool? hadEarlierConsent;
+
+  const ConsentPage({super.key, required this.user, @visibleForTesting this.hadEarlierConsent});
 
   @override
   State<ConsentPage> createState() => _ConsentPageState();
@@ -15,6 +18,23 @@ class ConsentPage extends StatefulWidget {
 
 class _ConsentPageState extends State<ConsentPage> {
   final _authService = AuthService();
+
+  /// Gaf deze gebruiker al eerder akkoord (op een oudere versie)? Dan is dit
+  /// een bijgewerkt beleid en leggen we kort uit wat er veranderd is.
+  bool _policyUpdated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final known = widget.hadEarlierConsent;
+    if (known != null) {
+      _policyUpdated = known;
+    } else {
+      _authService.hasEarlierConsent(widget.user.id).then((value) {
+        if (mounted && value) setState(() => _policyUpdated = true);
+      });
+    }
+  }
   bool _mainApproval = false;
   bool _ageConfirmed = false;
   bool _lawfulAlcoholUse = false;
@@ -77,7 +97,7 @@ class _ConsentPageState extends State<ConsentPage> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'Voordat je begint',
+                    _policyUpdated ? 'Privacybeleid bijgewerkt' : 'Voordat je begint',
                     style: GoogleFonts.playfairDisplay(
                       color: cream,
                       fontSize: 28,
@@ -89,6 +109,25 @@ class _ConsentPageState extends State<ConsentPage> {
                     'Lees de voorwaarden en bevestig de afspraken voor jouw account.',
                     style: GoogleFonts.inter(color: muted, fontSize: 14),
                   ),
+                  if (_policyUpdated) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      key: const Key('privacy-update-notice'),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: card,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: gold.withValues(alpha: 0.5)),
+                      ),
+                      child: Text(
+                        'Versie $privacyVersion van het privacybeleid legt uit hoe pushmeldingen werken: '
+                        'een meldingscode per apparaat en bezorging via Google Firebase, zonder de inhoud '
+                        'van je berichten. Je instellingen en gegevens blijven zoals ze waren. '
+                        'Bevestig hieronder opnieuw om verder te gaan.',
+                        style: GoogleFonts.inter(color: cream, fontSize: 13, height: 1.45),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,

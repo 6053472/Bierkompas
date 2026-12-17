@@ -4,8 +4,11 @@ Geluidseffecten BierKompas (aangeleverd door Huub, december 2026)
                       (bron: "chat bierglas inschenken.mp3")
   cheer.mp3         - bij een ontvangen proost (alleen de ontvanger)
                       (bron: "proost2 bierdopje.mp3")
+  share_receive.wav - als een Biervriend een bier, evenement of locatie met
+                      je deelt (alleen de ontvanger). "Tik... plop" van 0,9 s,
+                      geknipt uit cheer.mp3 (1,10-2,00 s, korte fade-out).
 
-De verzender van een chatbericht of proost hoort zelf niets.
+De verzender van een chatbericht, proost of gedeeld item hoort zelf niets.
 Het chatgeluid duurt ongeveer 13 seconden; de app speelt alleen de eerste
 2 seconden af met een korte fade-out (maxDuration in
 lib/shared/sound_effects.dart). Het proostgeluid (ca. 4 s) klinkt helemaal.

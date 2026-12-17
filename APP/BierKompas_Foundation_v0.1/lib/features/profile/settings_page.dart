@@ -6,6 +6,7 @@ import '../auth/auth_storage.dart';
 import '../legal/legal_page.dart';
 import '../map/friend_location_service.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/push/push_service.dart';
 import '../../shared/sound_effects.dart';
 import 'profile_edit_page.dart';
 
@@ -23,6 +24,10 @@ class _SettingsPageState extends State<SettingsPage> {
   bool _shareLocation = false;
   bool _locationLoading = false;
   bool _soundEffects = SoundEffects.instance.enabled;
+  // Pushmeldingen: de schakelaar verschijnt alleen als Firebase is ingericht.
+  bool _pushSupported = false;
+  bool _push = PushService.instance.isActive;
+  bool _pushBusy = false;
   final _authService = AuthService();
   final _friendLocationService = FriendLocationService();
   late AppUser? _user;
@@ -35,11 +40,40 @@ class _SettingsPageState extends State<SettingsPage> {
     SoundEffects.instance.init().then((_) {
       if (mounted) setState(() => _soundEffects = SoundEffects.instance.enabled);
     });
+    PushService.instance.isSupported().then((supported) {
+      if (!mounted) return;
+      setState(() {
+        _pushSupported = supported;
+        _push = PushService.instance.isActive;
+      });
+    });
   }
 
   Future<void> _toggleSoundEffects(bool value) async {
     setState(() => _soundEffects = value);
     await SoundEffects.instance.setEnabled(value);
+  }
+
+  Future<void> _togglePush(bool value) async {
+    setState(() => _pushBusy = true);
+    var ok = true;
+    if (value) {
+      ok = await PushService.instance.enable();
+    } else {
+      await PushService.instance.disable();
+    }
+    if (!mounted) return;
+    setState(() {
+      _pushBusy = false;
+      _push = PushService.instance.isActive;
+    });
+    if (value && !ok) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text(
+          'Meldingen aanzetten lukte niet. Sta meldingen voor BierKompas toe in de instellingen van je telefoon of browser en probeer het opnieuw.',
+        ),
+      ));
+    }
   }
 
   Future<void> _loadLocationSharing() async {
@@ -199,6 +233,16 @@ class _SettingsPageState extends State<SettingsPage> {
                 value: _soundEffects,
                 onChanged: _toggleSoundEffects,
               ),
+              if (_pushSupported) ...[
+                const Divider(color: _divider, height: 1),
+                _switchTile(
+                  icon: Icons.notifications_active_outlined,
+                  title: 'Pushmeldingen',
+                  subtitle: 'Een melding met geluid bij chat, proost en gedeelde tips, ook als BierKompas dicht is.',
+                  value: _push,
+                  onChanged: _pushBusy ? (_) {} : _togglePush,
+                ),
+              ],
             ]),
             const SizedBox(height: 24),
 

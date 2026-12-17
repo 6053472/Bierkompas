@@ -1,4 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../shared/push/push_service.dart';
 import 'auth_service.dart';
 
 /// Sessiebeheer via Supabase: de sessie zelf wordt automatisch lokaal bewaard
@@ -20,6 +21,11 @@ class AuthStorage {
   }
 
   static Future<void> clear() async {
+    // Eerst dit apparaat afmelden voor pushmeldingen (kan alleen zolang de
+    // sessie nog geldig is), zodat het geen meldingen van dit account meer krijgt.
+    try {
+      await PushService.instance.beforeSignOut().timeout(const Duration(seconds: 8));
+    } catch (_) {}
     // Zonder verbinding gooit signOut een fout, terwijl de lokale sessie al
     // gewist is. Dan toch doorgaan, anders blijft de gebruiker hangen.
     try {

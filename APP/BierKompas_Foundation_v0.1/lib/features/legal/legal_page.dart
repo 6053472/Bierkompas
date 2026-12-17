@@ -74,6 +74,13 @@ class LegalPage extends StatelessWidget {
   }
 }
 
+/// Het privacybeleid als platte tekst, voor de test die controleert dat
+/// web/privacybeleid.html precies dezelfde tekst heeft.
+@visibleForTesting
+List<({String title, List<String> paragraphs})> get privacySectionsForTest => [
+      for (final section in _privacySections) (title: section.title, paragraphs: section.paragraphs),
+    ];
+
 const _termsSections = [
   _Section('1. Over Bierkompas', [
     'Bierkompas is een app voor bierliefhebbers. Je ontdekt bieren, brouwerijen, horeca en evenementen, houdt bij welke bieren je hebt geproefd en deelt je ervaringen met andere bierliefhebbers.',
@@ -125,10 +132,12 @@ const _privacySections = [
     'Sociaal: vriendschapsverzoeken en vrienden, verstuurde Proosts, chatberichten en chatfoto\'s, posts en reacties in de Ontdek-feed, en aanmeldingen voor evenementen.',
     'Inzendingen: evenementen, brouwerijen, horeca en bieren die je aanmeldt, inclusief het adres en de foto die je daarbij opgeeft.',
     'Locatie: alleen als je de app toestemming geeft. Je locatie wordt gebruikt om afstanden op de kaart te tonen en wordt daarvoor niet opgeslagen. Zet je "Deel mijn locatie met vrienden" aan, dan wordt je laatste locatie wel opgeslagen en alleen getoond aan je bevestigde vrienden.',
+    'Meldingen: zet je pushmeldingen aan, dan bewaren wij per telefoon of browser een meldingscode (push-token) van Google Firebase en of het om een telefoon of browser gaat. Om dubbele meldingen te voorkomen, houden wij ongeveer 30 dagen bij voor welk bericht of welke Proost al een melding is verstuurd (alleen een nummer, geen inhoud).',
   ]),
   _Section('3. Waarvoor wij je gegevens gebruiken', [
     'Om je account te maken en je te laten inloggen.',
     'Om de functies van de app te leveren: je Bier-Paspoort, badges en streaks, favorieten, de kaart, de agenda, de Ontdek-feed, vrienden, chat en Proosts.',
+    'Om je een melding te sturen als een vriend je een bericht stuurt, met je proost of iets met je deelt, ook als de app gesloten is. Alleen als je meldingen aanzet.',
     'Om inzendingen door een beheerder te laten beoordelen en je daarover een bericht te sturen in de app.',
     'Om je berichten te sturen in het berichtencentrum van de app, bijvoorbeeld over je evenement of berichten van de beheerder (eventueel gericht op je woonplaats of favorieten).',
     'Om misbruik tegen te gaan en de app te beveiligen.',
@@ -144,19 +153,21 @@ const _privacySections = [
     'Supabase: hier worden je account en de gegevens van de app opgeslagen (database, inloggen en bestanden).',
     'Microsoft: als je kiest voor inloggen met Outlook.',
     'Google: als je kiest voor inloggen met Google. Ook worden de logo\'s van brouwerijen en horeca via Google opgehaald op basis van hun website; daarbij worden geen gegevens over jou meegestuurd.',
+    "Google Firebase Cloud Messaging: bezorgt pushmeldingen op je telefoon of in je browser (in de browser via de meldingsdienst van je browser). Daarvoor ontvangt Google de meldingscode van je apparaat, de naam van de afzender en het soort melding, bijvoorbeeld 'Nieuw bericht'. De inhoud van je berichten en wat er gedeeld wordt, sturen wij niet mee.",
     'OpenStreetMap en PDOK (Kadaster): voor de kaart en om een ingevuld adres of postcode om te zetten naar straat, plaats, provincie en coördinaten. Daarvoor wordt alleen het ingevulde adres verstuurd.',
     'YouTube, TikTok en Instagram: video\'s in de app worden afgespeeld met de spelers van deze platforms. Zij kunnen daarbij hun eigen cookies en gegevens gebruiken volgens hun eigen privacybeleid.',
     'Open je een link naar een website, routeplanner, WhatsApp of sociale media, dan verlaat je Bierkompas en geldt het privacybeleid van die dienst.',
   ]),
   _Section('6. Hoe lang wij je gegevens bewaren', [
-    'Wij bewaren je gegevens zolang je een account hebt. Verwijder je je account via Profiel > Instellingen, dan worden je account en de daaraan gekoppelde gegevens direct verwijderd: je profiel, favorieten, gelogde bieren, proefnotities, posts en reacties, chatberichten, vrienden, locatie, telefoonnummer en de evenementen en inzendingen die je hebt aangemeld.',
+    'Wij bewaren je gegevens zolang je een account hebt. Verwijder je je account via Profiel > Instellingen, dan worden je account en de daaraan gekoppelde gegevens direct verwijderd: je profiel, favorieten, gelogde bieren, proefnotities, posts en reacties, chatberichten, vrienden, locatie, telefoonnummer en de evenementen en inzendingen die je hebt aangemeld, en de meldingscodes van je apparaten.',
+    'Een meldingscode wordt ook verwijderd als je uitlogt, meldingen uitzet of als de code niet meer werkt.',
   ]),
   _Section('7. Beveiliging', [
     'Je gegevens worden versleuteld verstuurd. In de database is per gegeven vastgelegd wie het mag zien of wijzigen, zodat andere gebruikers niet bij jouw gegevens kunnen.',
   ]),
   _Section('8. Je rechten', [
     'Je hebt het recht om je gegevens in te zien, te laten corrigeren of te laten verwijderen, om bezwaar te maken tegen de verwerking en om je gegevens over te laten dragen. Veel gegevens kun je zelf aanpassen in je profiel, en je kunt je account zelf verwijderen.',
-    'Je kunt toestemming voor locatie, camera en foto\'s altijd intrekken in de instellingen van je telefoon, en het delen van je locatie of telefoonnummer uitzetten in de app.',
+    'Je kunt toestemming voor locatie, camera en foto\'s altijd intrekken in de instellingen van je telefoon, en het delen van je locatie of telefoonnummer uitzetten in de app. Pushmeldingen kun je altijd uitzetten in Instellingen > Pushmeldingen of in de instellingen van je telefoon of browser.',
     'Voor een verzoek mail je naar $legalContactEmail. Wij reageren binnen een maand. Ben je het niet eens met hoe wij met je gegevens omgaan, dan kun je een klacht indienen bij de Autoriteit Persoonsgegevens.',
   ]),
   _Section('9. Wijzigingen', [

@@ -10,6 +10,7 @@ import '../favorites/favorites_service.dart';
 import '../feed/feed_card.dart';
 import '../feed/feed_service.dart';
 import '../map/map_page.dart';
+import '../profile/chat_page.dart';
 import '../profile/cheer_confirmation_page.dart';
 import '../profile/cheer_overlay.dart';
 import '../profile/cheers_service.dart';
@@ -21,6 +22,7 @@ import '../events/events_page.dart';
 import '../pairing/pairing_hub_page.dart';
 import '../videos/video_reel_page.dart';
 import '../../core/theme/app_theme.dart';
+import '../../shared/push/push_service.dart';
 import '../../shared/sound_effects.dart';
 import '../../shared/ui/bk_tab_header.dart';
 import 'social_page.dart';
@@ -41,7 +43,7 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   final _statsService = StatsService();
   final _cheersService = CheersService();
   final _friendsService = FriendsService();
@@ -56,16 +58,18 @@ class _HomePageState extends State<HomePage> {
 
   RealtimeChannel? _cheersChannel;
   RealtimeChannel? _messagesChannel;
+  StreamSubscription<PushTap>? _pushTapSub;
   bool _showingCheer = false;
   Timer? _presenceTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     _loadAvatar();
     _loadStreak();
-    _checkPendingCheers();
+    _startPushAndCheers();
     _subscribeToCheers();
     _subscribeToIncomingMessages();
 
@@ -94,8 +98,58 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Terug in de app (na achtergrond): toon een proost die binnenkwam terwijl
+  /// de realtime-verbinding weg was. Een proost die al in beeld is of al
+  /// gezien is, komt niet nog eens (_showingCheer, mark_cheer_seen en het
+  /// proost-id bij het geluid). Krijgt dit apparaat pushmeldingen, dan heeft
+  /// de melding het proostgeluid al gespeeld: dan in stilte.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _checkPendingCheers(silent: PushService.instance.isActive);
+    }
+  }
+
+  /// Eerst de gemiste proosts (stil als een pushmelding ze al liet horen),
+  /// daarna pushmeldingen aanzetten voor dit apparaat (vraagt op Android de
+  /// eerste keer om toestemming).
+  Future<void> _startPushAndCheers() async {
+    await PushService.instance.loadState();
+    await _checkPendingCheers(silent: PushService.instance.isActive);
+    if (!mounted) return;
+    _pushTapSub = PushService.instance.taps.listen(_openFromPush);
+    final pending = PushService.instance.takePendingTap();
+    if (pending != null) _openFromPush(pending);
+    await PushService.instance.start();
+  }
+
+  /// Een aangetikte pushmelding: open de chat met de afzender (chat of iets
+  /// gedeeld) of toon de proost.
+  Future<void> _openFromPush(PushTap tap) async {
+    if (!mounted) return;
+    if (tap.type == 'cheer') {
+      await _checkPendingCheers(silent: true);
+      return;
+    }
+    final user = Supabase.instance.client.auth.currentUser;
+    final senderId = tap.senderId;
+    if (user == null || senderId == null) return;
+    try {
+      final friends = await _friendsService.listFriends(user.id);
+      final friend = friends.where((f) => f.id == senderId).firstOrNull;
+      if (friend == null || !mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => ChatPage(friend: friend)),
+      );
+    } catch (e) {
+      debugPrint('Chat openen vanuit melding mislukt: $e');
+    }
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _pushTapSub?.cancel();
     _cheersChannel?.unsubscribe();
     _messagesChannel?.unsubscribe();
     _presenceTimer?.cancel();
@@ -119,19 +173,22 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  Future<void> _checkPendingCheers() async {
+  /// [silent]: toon de proost zonder geluid (de pushmelding speelde het al).
+  Future<void> _checkPendingCheers({bool silent = false}) async {
     try {
       final unseen = await _cheersService.listUnseen();
 
       for (final cheer in unseen) {
-        await _showCheer(cheer);
+        await _showCheer(cheer, silent: silent);
       }
-    } on CheersException catch (e) {
+    } catch (e) {
+      // Ook netwerkfouten (bijv. net terug uit de achtergrond): de volgende
+      // keer (realtime of hervatten) wordt het opnieuw geprobeerd.
       debugPrint('Fout bij ophalen proosts: $e');
     }
   }
 
-  Future<void> _showCheer(Cheer cheer) async {
+  Future<void> _showCheer(Cheer cheer, {bool silent = false}) async {
     if (!mounted || _showingCheer) return;
 
     _showingCheer = true;
@@ -139,7 +196,7 @@ class _HomePageState extends State<HomePage> {
     // Het proostgeluid klinkt alleen bij de ontvanger, als de proost echt in
     // beeld komt. Het id voorkomt een dubbel geluid als dezelfde proost
     // opnieuw wordt opgehaald.
-    SoundEffects.instance.play(SoundEffect.cheer, eventKey: '${cheer.id}');
+    if (!silent) SoundEffects.instance.play(SoundEffect.cheer, eventKey: '${cheer.id}');
 
     if (cheer.isReply) {
       await Navigator.of(context).push(
@@ -202,7 +259,7 @@ class _HomePageState extends State<HomePage> {
           callback: (payload) {
             final row = payload.newRecord;
             if (row['id'] == null || row['sender_id'] == user.id) return;
-            SoundEffects.instance.play(SoundEffect.chatReceive, eventKey: '${row['id']}');
+            SoundEffects.instance.play(SoundEffect.forMessage(row), eventKey: '${row['id']}');
           },
         )
         .subscribe();

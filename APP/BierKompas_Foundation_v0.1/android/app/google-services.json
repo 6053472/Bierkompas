@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1035005831113",
+    "project_id": "bierkompas-c0f21",
+    "storage_bucket": "bierkompas-c0f21.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1035005831113:android:6a1be68a8a38a03e822a18",
+        "android_client_info": {
+          "package_name": "com.bierkompas.bierkompas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBTXWSDISSPtpvb7rdHwb5W6igeRs2IwjI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

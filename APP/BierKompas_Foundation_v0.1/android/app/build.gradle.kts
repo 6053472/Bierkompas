@@ -7,6 +7,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Pushmeldingen: Firebase leest zijn instellingen uit android/app/google-services.json
+// (te downloaden uit de Firebase-console). Zonder dat bestand bouwt de app
+// gewoon zoals voorheen en staan pushmeldingen uit.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Upload-sleutel voor de Play Store. android/key.properties en de keystore
 // staan bewust niet in git (zie docs/ondertekening.md in de repository).
 val keystoreProperties = Properties()

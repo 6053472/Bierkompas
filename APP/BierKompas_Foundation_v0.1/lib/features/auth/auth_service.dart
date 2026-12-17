@@ -50,7 +50,10 @@ class RegisterResult {
 }
 
 const String termsVersion = '1.0';
-const String privacyVersion = '1.0';
+// 1.1 (december 2026): pushmeldingen (meldingscode, Google Firebase Cloud
+// Messaging). Bestaande gebruikers geven bij de volgende start opnieuw akkoord;
+// hun eerdere akkoord blijft als aparte rij in user_consents bewaard.
+const String privacyVersion = '1.1';
 
 class AuthService {
   SupabaseClient get _client => Supabase.instance.client;
@@ -233,6 +236,18 @@ class AuthService {
       await _client.from('profiles').update({'city': city}).eq('id', userId);
     } on PostgrestException catch (e) {
       throw AuthException('Woonplaats opslaan mislukt: ${e.message}');
+    }
+  }
+
+  /// Heeft deze gebruiker ooit akkoord gegeven (op welke versie dan ook)?
+  /// Alleen lezen; bij een fout: false (dan toont het akkoordscherm gewoon de
+  /// standaardtekst).
+  Future<bool> hasEarlierConsent(String userId) async {
+    try {
+      final rows = await _client.from('user_consents').select('id').eq('user_id', userId).limit(1);
+      return (rows as List).isNotEmpty;
+    } catch (_) {
+      return false;
     }
   }
 

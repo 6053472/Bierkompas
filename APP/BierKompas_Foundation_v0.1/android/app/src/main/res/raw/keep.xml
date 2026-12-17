@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pushmeldingen: de server noemt deze bestanden bij naam (geluid en icoon),
+     dus de release-build mag ze niet als "ongebruikt" weggooien. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/bk_chat,@raw/bk_proost,@raw/bk_gedeeld,@drawable/ic_notification" />

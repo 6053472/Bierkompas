@@ -88,10 +88,11 @@ class _ChatPageState extends State<ChatPage> {
             final message = ChatMessage.fromRow(row);
             if (!mounted) return;
             setState(() => _messages = [...?_messages, message]);
-            // Alleen de ontvanger hoort het inschenkgeluid. HomePage luistert
-            // ook (voor als deze chat niet open is); het bericht-id zorgt dat
-            // het geluid maar één keer klinkt.
-            SoundEffects.instance.play(SoundEffect.chatReceive, eventKey: '${row['id']}');
+            // Alleen de ontvanger hoort het inschenkgeluid (of het deelgeluid
+            // bij een gedeeld bier/evenement/locatie). HomePage luistert ook
+            // (voor als deze chat niet open is); het bericht-id zorgt dat het
+            // geluid maar één keer klinkt.
+            SoundEffects.instance.play(SoundEffect.forMessage(row), eventKey: '${row['id']}');
             _chatService.markRead(widget.friend.id);
             _scrollToBottom();
           },

@@ -1,6 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Korte geluidjes bij chat en proosten.
@@ -14,7 +14,10 @@ enum SoundEffect {
   // chat_page.dart). Het chatgeluid (inschenken) duurt ruim 12 seconden; bij
   // een chatbericht klinkt alleen het begin, met een korte fade-out.
   chatReceive('sounds/chat_receive.mp3', maxDuration: Duration(seconds: 2)),
-  cheer('sounds/cheer.mp3');
+  cheer('sounds/cheer.mp3'),
+  // "Tik... plop" (0,9 s), geknipt uit het proostgeluid: bij een bier,
+  // evenement of locatie die een Biervriend met je deelt.
+  shareReceive('sounds/share_receive.wav');
 
   const SoundEffect(this.asset, {this.maxDuration});
 
@@ -23,6 +26,19 @@ enum SoundEffect {
 
   /// Hoe lang het geluid maximaal klinkt (null = het hele bestand).
   final Duration? maxDuration;
+
+  /// Geluid voor een binnenkomend chatbericht (een rij uit `messages`): het
+  /// deelgeluid voor een gedeeld bier/evenement/locatie, anders het
+  /// chatgeluid. HomePage en ChatPage kiezen zo altijd hetzelfde geluid, dus
+  /// het bericht-id als eventKey voorkomt een dubbel geluid.
+  static SoundEffect forMessage(Map<String, dynamic> row) {
+    final type = row['message_type'];
+    final metadata = row['metadata'];
+    final shared = type == 'beer_share' ||
+        type == 'event_invite' ||
+        (metadata is Map && metadata['shared'] != null);
+    return shared ? shareReceive : chatReceive;
+  }
 }
 
 class SoundEffects {
@@ -41,8 +57,41 @@ class SoundEffects {
   Set<String>? _availableAssets;
   bool _enabled = true;
   bool _loaded = false;
+  bool _pushHandlesBackground = false;
+  AppLifecycleListener? _lifecycle;
 
   bool get enabled => _enabled;
+
+  /// Gezet door PushService: true zolang dit apparaat pushmeldingen krijgt.
+  /// Dan speelt de melding het geluid als de app niet zichtbaar is, en zwijgt
+  /// de app zelf (anders hoor je het dubbel). Een app-geluid dat nog klinkt
+  /// als de app naar de achtergrond gaat, stopt.
+  bool get pushHandlesBackground => _pushHandlesBackground;
+  set pushHandlesBackground(bool value) {
+    _pushHandlesBackground = value;
+    if (!value) return;
+    _lifecycle ??= AppLifecycleListener(onStateChange: (state) {
+      if (_pushHandlesBackground && !isVisibleState(state)) _stopAll();
+    });
+    if (!canPlayNow) _stopAll();
+  }
+
+  /// Is de app in beeld? Ook "inactive" telt mee (bijv. het meldingenpaneel
+  /// is half open): Android en de browser tonen dan nog geen pushmelding.
+  @visibleForTesting
+  static bool isVisibleState(AppLifecycleState? state) =>
+      state == null || state == AppLifecycleState.resumed || state == AppLifecycleState.inactive;
+
+  /// Mag er nu een app-geluid klinken?
+  bool get canPlayNow => !_pushHandlesBackground || isVisibleState(WidgetsBinding.instance.lifecycleState);
+
+  void _stopAll() {
+    for (final entry in _players.entries) {
+      // Hoger tellen laat een lopende fade-out ophouden.
+      _playCount[entry.key] = (_playCount[entry.key] ?? 0) + 1;
+      entry.value.stop().catchError((Object _) {});
+    }
+  }
 
   /// Leest de instelling en welke geluidsbestanden er zijn. Veilig om vaker
   /// aan te roepen.
@@ -90,6 +139,9 @@ class SoundEffects {
       _recentOrder.add(key);
       if (_recentOrder.length > 200) _recentEvents.remove(_recentOrder.removeAt(0));
     }
+    // Na de eventKey-registratie: komt hetzelfde bericht later nog eens
+    // langs (bijv. bij terugkeer in de app), dan klinkt het ook dan niet.
+    if (!canPlayNow) return;
     try {
       final player = _players.putIfAbsent(effect, () {
         final p = AudioPlayer(playerId: 'sfx_${effect.name}');

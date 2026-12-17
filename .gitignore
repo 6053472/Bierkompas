@@ -1,0 +1,5 @@
+# Inloggegevens van testaccounts: nooit committen of uploaden.
+testaccounts.txt
+
+# Lokale cache van de Supabase CLI (projectkoppeling, versie).
+supabase/.temp/
